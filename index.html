@@ -46,7 +46,7 @@
 <body>
 
 <div class="wrap top">
-  <div class="kicker">Agent engineering take-home · build plan</div>
+  <div class="kicker">Agent engineering take-home · design</div>
   <h1>Ledger Agent</h1>
   <p>A read-only assistant for a monthly expense review. The model chooses tools and writes the explanation. Code computes every number, bounds every result, and owns the conversation scope.</p>
 </div>
@@ -185,13 +185,13 @@
           <text x="228" y="239">5  validate args (Pydantic), run</text>
           <text x="228" y="273">6  bounded JSON, ids cited, text labeled untrusted</text>
           <text x="228" y="305">7  append tool_result</text>
-          <text x="228" y="349">8  final text</text>
+          <text x="228" y="349">8  final text · code checks every figure against tool output</text>
           <text x="228" y="385">9  commit scope + text</text>
           <text x="228" y="419">10  record turn: requests, calls, scope before / after</text>
           <text x="78" y="455">11  answer + scope</text>
         </g>
       </svg>
-      <figcaption>Scope changes made during the loop are applied to a copy and committed in step 9 only if the turn finishes. If a limit is hit or the provider fails, the turn returns a fixed message with no numbers, scope rolls back, and the trace still records what happened.</figcaption>
+      <figcaption>At step 8, every amount and transaction id in the answer must match tool output or earlier verified text; a mismatch gets one repair round, then a visible flag. Scope changes made during the loop are applied to a copy and committed in step 9 only if the turn finishes. If a limit is hit or the provider fails, the turn returns a fixed message with no numbers, scope rolls back, and the trace still records what happened.</figcaption>
     </figure>
   </div>
 </section>
