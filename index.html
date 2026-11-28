@@ -4,28 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Ledger Agent · Build Plan</title>
+<title>Ledger Agent · Documentation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zalando+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
   :root{ --wrap: 920px; }
-  .top{padding-top:72px;padding-bottom:40px;}
-  .top h1{font-weight:300;font-size:clamp(36px,5vw,54px);line-height:1.05;letter-spacing:-0.02em;margin-top:12px;}
-  .top p{color:var(--muted);max-width:62ch;margin-top:14px;font-size:16px;}
-  section{padding:56px 0;}
-  h2{font-weight:400;font-size:28px;line-height:1.2;letter-spacing:-0.01em;margin-bottom:8px;}
-  .sub{color:var(--muted);max-width:66ch;margin-bottom:28px;}
-  figure{margin:0;overflow-x:auto;}
+  .top{padding-top:56px;padding-bottom:24px;}
+  .top h1{font-weight:300;font-size:clamp(34px,5vw,50px);line-height:1.05;letter-spacing:-0.02em;margin-top:10px;}
+  .top p{color:var(--muted);max-width:64ch;margin-top:12px;font-size:16px;}
+  .tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line2);}
+  .tabs .wrap{display:flex;gap:4px;overflow-x:auto;}
+  .tabs a{padding:14px 14px 12px;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;text-decoration:none;}
+  .tabs a:hover{color:var(--ink);}
+  .tabs a[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent);}
+  section.panel{padding:8px 0 72px;border-top:none;}
+  .js section.panel{display:none;}
+  .js section.panel.active{display:block;}
+  .block{padding:40px 0 8px;border-top:1px solid var(--line);}
+  .block:first-child{border-top:none;}
+  h2{font-weight:400;font-size:26px;line-height:1.2;letter-spacing:-0.01em;margin-bottom:10px;}
+  h3{font-weight:500;font-size:15px;margin:28px 0 10px;}
+  .sub{color:var(--muted);max-width:68ch;margin-bottom:22px;}
+  .lead{font-size:17px;max-width:68ch;}
+  p{max-width:72ch;margin-bottom:12px;}
+  .note{font-size:13.5px;color:var(--faint);margin-top:14px;max-width:72ch;}
+  ul{margin:16px 0 0 18px;max-width:72ch;}
+  li{margin-bottom:8px;color:var(--muted);}
+  li b{color:var(--ink);font-weight:500;}
+  figure{margin:8px 0 20px;overflow-x:auto;}
   figure svg{display:block;width:100%;height:auto;color:var(--ink);}
-  figcaption{font-size:13px;color:var(--faint);margin-top:14px;max-width:70ch;line-height:1.55;}
-  table{width:100%;border-collapse:collapse;font-size:14px;}
+  figcaption{font-size:13px;color:var(--faint);margin-top:12px;max-width:70ch;line-height:1.55;}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px;}
   th{font-family:var(--mono);font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--faint);text-align:left;font-weight:400;padding:0 12px 10px 0;border-bottom:1px solid var(--line2);}
   td{padding:11px 12px 11px 0;border-top:1px solid var(--line);vertical-align:top;color:var(--muted);line-height:1.5;}
   td:first-child{color:var(--ink);}
-  td.r{text-align:right;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  td b{color:var(--ink);font-weight:500;}
+  td code{white-space:nowrap;}
+  .tscroll{overflow-x:auto;}
   code{font-family:var(--mono);font-size:0.86em;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;margin:8px 0 14px;}
+  pre code{background:none;border:none;padding:0;font-size:12.5px;white-space:pre;}
   .stack{border:1px solid var(--line2);border-radius:10px;overflow:hidden;}
   .layer{display:grid;grid-template-columns:120px 1fr auto;gap:18px;align-items:baseline;padding:14px 18px;border-top:1px solid var(--line);}
   .layer:first-child{border-top:none;}
@@ -40,22 +60,24 @@
     .layer{grid-template-columns:1fr;gap:4px;}
     .hide-m{display:none;}
     figure svg{min-width:720px;}
+    .tscroll table{min-width:620px;}
   }
 </style>
 </head>
 <body>
 
 <div class="wrap top">
-  <div class="kicker">Agent engineering take-home · design</div>
+  <div class="kicker">Agent engineering take-home</div>
   <h1>Ledger Agent</h1>
   <p>A read-only assistant for a monthly expense review. The model chooses tools and writes the explanation. Code computes every number, bounds every result, and owns the conversation scope.</p>
 </div>
 
-<section>
-  <div class="wrap">
-    <h2>Architecture</h2>
-    <p class="sub">Python 3.13, FastAPI, the Anthropic SDK with a hand-written loop, Pydantic for validation. Everything is in memory in one process.</p>
-    <figure>
+<nav class="tabs" role="tablist"><div class="wrap"><a href="#overview" role="tab" data-tab="overview">Overview</a><a href="#api" role="tab" data-tab="api">API</a><a href="#design" role="tab" data-tab="design">Design</a><a href="#evidence" role="tab" data-tab="evidence">Evidence</a><a href="#models" role="tab" data-tab="models">Models</a><a href="#security" role="tab" data-tab="security">Security</a><a href="#time" role="tab" data-tab="time">Time and AI use</a></div></nav>
+
+<section class="panel" id="overview" role="tabpanel"><div class="wrap"><div class="block"><h2>Submission checklist</h2><div class="tscroll"><table class=""><thead><tr><th>Required</th><th>Where</th></tr></thead><tbody><tr><td>Dependency manifest with pinned versions, and simple setup, run, and test commands</td><td><code>pyproject.toml</code> and <code>uv.lock</code> (hashes); commands below</td></tr><tr><td>README: API examples, model configuration without secrets, assumptions, known gaps</td><td>This tab and the <a href="#api">API</a> tab</td></tr><tr><td>Short design note: architecture, rejected alternative, tool boundaries, context strategy, failure handling</td><td><a href="#design">Design</a> tab</td></tr><tr><td>Automated tests and a real-model conversation with an inspectable trace and redacted model-input captures</td><td><a href="#evidence">Evidence</a> tab</td></tr><tr><td>Elapsed time and a brief AI-use note</td><td><a href="#time">Time and AI use</a> tab</td></tr></tbody></table></div></div><div class="block"><h2>Setup and run</h2>
+<p>Requires Python 3.13 and <a href="https://docs.astral.sh/uv/">uv</a>. Everything below runs locally from a fresh clone.</p>
+<div class="tscroll"><table class=""><thead><tr><th>Step</th><th>Command</th><th>Notes</th></tr></thead><tbody><tr><td>Install</td><td><code>uv sync</code></td><td>Exact pins from the lockfile</td></tr><tr><td>Test</td><td><code>uv run pytest -q</code></td><td>179 tests; no API key or network needed</td></tr><tr><td>Key</td><td><code>export ANTHROPIC_API_KEY=...</code></td><td>Read from the environment only</td></tr><tr><td>Serve</td><td><code>uv run uvicorn app.api:create_app --factory --port 8000</code></td><td>Binds to 127.0.0.1; no authentication, keep it local</td></tr><tr><td>Demo</td><td><code>uv run python scripts/run_demo.py</code></td><td>Replays the recorded conversation against the server (about $0.01)</td></tr></tbody></table></div>
+<p class="note">Without a key, <code>/health</code> reports <code>model_configured: false</code> and messages return <code>502</code>; the tests and the eval replay still pass.</p></div><div class="block"><h2>Model configuration</h2><div class="tscroll"><table class=""><thead><tr><th>Setting</th><th>Default</th><th>Override</th></tr></thead><tbody><tr><td>Provider</td><td><code>anthropic</code></td><td><code>LEDGER_AGENT_PROVIDER</code> (<code>anthropic</code> or <code>deepseek</code>)</td></tr><tr><td>Model</td><td><code>claude-haiku-5-5</code>, chosen by the <a href="#models">model evaluation</a></td><td><code>LEDGER_AGENT_MODEL</code></td></tr><tr><td>Effort</td><td><code>medium</code></td><td><code>LEDGER_AGENT_EFFORT</code></td></tr><tr><td>Budgets per message</td><td>8 model calls, 12 tool calls, 180 s</td><td><code>AgentConfig</code></td></tr><tr><td>History</td><td>Last 8 answered turns, text plus each turn's scope message</td><td><code>AgentConfig.history_turns</code></td></tr><tr><td>Prompt caching</td><td>Cached system prompt plus an automatic breakpoint on the conversation</td><td><code>build_request</code></td></tr><tr><td>Refusal fallback</td><td>Server-side fallback on Claude Opus and Sonnet; Haiku 5.5 and DeepSeek have none</td><td><code>uses_fallback</code></td></tr></tbody></table></div><p class="note">No secrets live in the repository. DeepSeek is optional: set <code>DEEPSEEK_API_KEY</code>; its client is built only from that key, so Anthropic credentials cannot reach it.</p></div><div class="block"><h2>Assumptions</h2><ul><li>The default scope is December 2025 vs November 2025, the review the brief describes.</li><li>"The largest change" is the largest absolute account-level change in the latest comparison, recorded by code as the focus account. Drill-downs do not move it; changing periods or excluding it clears it.</li><li>Follow-ups that change periods or exclusions replace the old scope through <code>update_scope</code>.</li><li>Tool calls in one response run in emitted order; if <code>update_scope</code> fails, the rest of that batch is skipped.</li><li>Months outside the extract are accepted into scope and reported as unavailable, never zero.</li><li>Percent change is computed in code and is null when the earlier net is zero or negative.</li><li>The loader rejects duplicate ids, unknown or non-expense accounts, non-USD rows, negative or non-finite amounts, and invalid or out-of-range dates.</li><li>All lines share one journal entry id, so it is not used for grouping.</li></ul></div><div class="block"><h2>Known gaps</h2><ul><li><b>Storage:</b> in-memory, single process, lost on restart; no authentication or rate limiting.</li><li><b>Figure check:</b> proves provenance, not attribution. A correct figure on the wrong account or period passes. Bare integers and figures in words are not checked.</li><li><b>History:</b> turns beyond the window are dropped, not summarized.</li><li><b>Search:</b> substring match only. No vendor normalization was supplied, and inventing one is out of contract.</li><li><b>Scope:</b> exclusions only. An "only these accounts" or category filter is the natural next step.</li><li><b>Eval ceiling:</b> nearly every model passes, so harder cases and more trials come before going cheaper.</li></ul></div></div></section><section class="panel" id="api" role="tabpanel"><div class="wrap"><div class="block"><h2>Endpoints</h2><p class="sub">JSON in and out. Every error has one shape, <code>{"error": {"code", "message"}}</code>, and never echoes input or internal details.</p><div class="tscroll"><table class=""><thead><tr><th>Method and path</th><th>Success</th><th>Errors</th></tr></thead><tbody><tr><td><code>POST /conversations</code></td><td><code>201</code> conversation id and default scope</td><td><code>503</code> capacity</td></tr><tr><td><code>POST /conversations/{id}/messages</code><br><code>{"message": str}</code>, 1 to 4,000 characters, not blank, no other fields</td><td><code>200</code> status, answer, scope, tool calls, unverified figures, token usage</td><td><code>404</code>, <code>409</code> turn in progress or conversation full, <code>413</code>, <code>422</code>, <code>502</code> model error, <code>500</code></td></tr><tr><td><code>GET /conversations/{id}</code></td><td><code>200</code> scope and the text of every turn</td><td><code>404</code></td></tr><tr><td><code>GET /conversations/{id}/trace</code></td><td><code>200</code> per turn: scope before and after, state transitions, every model request as sent, responses, tool calls and results, figure checks, timing</td><td><code>404</code></td></tr><tr><td><code>GET /health</code></td><td><code>200</code> provider, model, effort, <code>model_configured</code>, prompt version</td><td></td></tr></tbody></table></div></div><div class="block"><h2>Message status</h2><div class="tscroll"><table class=""><thead><tr><th>Status</th><th>Meaning</th><th>Scope committed</th></tr></thead><tbody><tr><td><code>answered</code></td><td>Final answer. A figure that still fails the check after one repair round is replaced with <code>[unverified]</code>.</td><td>yes</td></tr><tr><td><code>limit_exceeded</code></td><td>Model-call, tool-call, or deadline budget reached. A pending draft answer is returned instead, if there is one.</td><td>no, or the draft's own scope</td></tr><tr><td><code>refused</code></td><td>The model declined.</td><td>no</td></tr><tr><td><code>incomplete</code></td><td>Truncated or empty output; partial text and its tool calls are discarded.</td><td>no</td></tr></tbody></table></div></div><div class="block"><h2>Examples</h2><p>Start a conversation:</p><pre><code>CID=$(curl -s -X POST http://127.0.0.1:8000/conversations | python3 -c 'import json,sys; print(json.load(sys.stdin)["conversation_id"])'); echo $CID</code></pre><p>Ask a question:</p><pre><code>curl -s -X POST http://127.0.0.1:8000/conversations/$CID/messages -H 'content-type: application/json' -d '{"message": "What changed in December net expenses compared with November? Explain the main drivers and offsets."}' | python3 -m json.tool</code></pre><p>Change scope with a follow-up:</p><pre><code>curl -s -X POST http://127.0.0.1:8000/conversations/$CID/messages -H 'content-type: application/json' -d '{"message": "Exclude that account. How much did the remaining net expenses change?"}' | python3 -c 'import json,sys; r=json.load(sys.stdin); print(r["status"], json.dumps(r["scope"], indent=1))'</code></pre><p>See what the model was sent and how scope moved on turn 2:</p><pre><code>uv run python scripts/show_context.py http://127.0.0.1:8000 $CID 2</code></pre><p>Error shape:</p><pre><code>curl -s -X POST http://127.0.0.1:8000/conversations/$CID/messages -H 'content-type: application/json' -d '{"message": "   "}'</code></pre></div></div></section><section class="panel" id="design" role="tabpanel"><div class="wrap"><div class="block"><h2>Principle</h2><p class="lead">Code owns every number. The model picks read-only tools and writes the explanation. It never receives the ledger, never puts an unchecked figure in front of the user, and never owns conversation state.</p></div><div class="block"><h2>Architecture</h2><p class="sub">Python 3.13, FastAPI, the Anthropic SDK, and Pydantic. Everything is in memory in one process.</p><figure>
       <svg viewBox="0 0 900 360" role="img" aria-label="Components: the HTTP API hands a turn to the agent loop, which exchanges context and tool calls with Claude, reads and commits scope in the conversation store, calls tools, and records a trace. Tools call the finance core, which reads the in-memory ledger. Claude has no path to the ledger." font-family="'Zalando Sans', system-ui, sans-serif">
         <defs>
           <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
@@ -122,15 +144,7 @@
         </g>
       </svg>
       <figcaption>Claude only ever sees what the agent loop sends it. The only path to the ledger runs through validated tools and the finance core, so every figure in an answer was computed by code, and the model never receives the ledger.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <h2>The turn as a state machine</h2>
-    <p class="sub">One user message runs through five named states. Every edge taken is recorded in the trace, and budgets are checked before every model call.</p>
-    <figure>
+    </figure><div class="tscroll"><table class=""><thead><tr><th>Layer</th><th>File</th><th>Owns</th><th>Does not</th></tr></thead><tbody><tr><td>HTTP</td><td><code>api.py</code></td><td>Validation, status codes, per-conversation lock, input caps</td><td>Know about tools or prompts</td></tr><tr><td>Agent loop</td><td><code>agent.py</code></td><td>State machine, context, budgets, figure check, scope commit</td><td>Compute money</td></tr><tr><td>Tools</td><td><code>tools.py</code></td><td>Argument validation, bounded results, untrusted-text labels, structured errors</td><td>Hold state beyond the turn</td></tr><tr><td>Finance core</td><td><code>finance.py</code></td><td>Every calculation, in Decimal</td><td>Know a model exists</td></tr><tr><td>Ledger</td><td><code>ledger.py</code></td><td>Loading and contract checks</td><td>Aggregate</td></tr><tr><td>Scope</td><td><code>scope.py</code></td><td>The state a follow-up inherits</td><td>Decide what the user meant</td></tr><tr><td>Trace</td><td><code>trace.py</code></td><td>What was sent, returned, and changed, redacted</td><td>Influence behavior</td></tr></tbody></table></div><ul><li><b>Why an agent.</b> Follow-ups are open-ended and the brief rules out a fixed tool sequence, so the model routes. Numbers, scope, verification, and commit stay in code.</li><li><b>Why one agent.</b> One investigation fits one cached prefix. Subagents would add handoffs and more places for a number to be restated.</li><li><b>Why a hand-written loop.</b> A framework or the SDK tool runner would work. A short explicit loop makes the request body the capture, keeps budgets visible, and makes the repair step and commit rule easy to test.</li></ul></div><div class="block"><h2>The turn state machine</h2><figure>
       <svg viewBox="0 0 900 290" role="img" aria-label="State machine: a turn starts, calls the model, runs tools and returns to the model until the model answers, then checks figures. Clean answers finish. Unmatched figures get one repair request back to the model. Budget, provider error, refusal, or incomplete responses end the turn, returning a pending draft if one exists." font-family="'Zalando Sans', system-ui, sans-serif">
         <defs>
           <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
@@ -181,15 +195,7 @@
         </g>
       </svg>
       <figcaption>Tools from a truncated or refused response never run. If an update_scope call fails, the rest of its batch is skipped. A turn commits exactly one scope: the working copy for a normal answer, the Draft's own scope when a Draft is returned, and nothing for a failure.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <h2>One request, end to end</h2>
-    <p class="sub">What happens on <code>POST /conversations/{id}/messages</code>. Steps 3 to 7 repeat while the model keeps asking for tools.</p>
-    <figure>
+    </figure><ul><li><b>Events:</b> <code>classify()</code> maps each response to an event. Tools in a truncated or refused response never run.</li><li><b>Budgets:</b> 8 model calls, 12 tool calls, and a 180 s deadline, checked before every model call.</li><li><b>Commit:</b> exactly one scope per turn: the working copy for an answer, the draft's own snapshot when a draft is returned, nothing on failure.</li><li><b>Trace:</b> every edge taken is recorded as <code>src:event-&gt;dst</code>.</li></ul></div><div class="block"><h2>One request, end to end</h2><figure>
       <svg viewBox="0 0 900 490" role="img" aria-label="Sequence: the API passes the message to the agent, the agent loads scope and history from the store, then loops with Claude: send context, receive tool_use, validate and run the tool, append the bounded result. After the final text the agent commits scope and text history, records the trace, and returns answer and scope." font-family="ui-monospace, Menlo, monospace">
         <defs>
           <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
@@ -251,30 +257,14 @@
         </g>
       </svg>
       <figcaption>At step 8, every amount and transaction id in the answer must match tool output or earlier verified text; a mismatch gets one repair round, then a visible flag. Scope changes made during the loop are applied to a copy and committed in step 9 only if the turn finishes. If a limit is hit or the provider fails, the turn returns a fixed message with no numbers, scope rolls back, and the trace still records what happened.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <h2>What the model sees</h2>
-    <p class="sub">Every request is assembled in this order. Within a turn the tool loop is append-only.</p>
-    <div class="stack">
+    </figure></div><div class="block"><h2>Tool boundaries</h2><div class="tscroll"><table class=""><thead><tr><th>Tool</th><th>Boundary</th></tr></thead><tbody><tr><td><code>compare_periods</code></td><td>Reads the scope only (no period arguments), so scope is the single source of truth. Returns totals, change, and percent change (null on a zero or negative base); the accounts that moved, split into drivers and offsets; and a remainder so everything reconciles. Sets the focus account to the largest change.</td></tr><tr><td><code>get_account_lines</code></td><td>One account, one month, at most 25 lines with transaction ids. Totals cover every line, with counts and what was omitted, so a page is never mistaken for a total.</td></tr><tr><td><code>search_lines</code></td><td>Substring search across all accounts, at most 25 lines. Match count and net computed in code; labeled as not a vendor total.</td></tr><tr><td><code>update_scope</code></td><td>The only way scope changes. Validates months and accounts; months outside the extract are accepted with an unavailable note; clears a stale focus.</td></tr><tr><td><code>list_accounts</code>, <code>data_availability</code></td><td>Static facts, including what is not supplied (budgets, recurring labels, vendors, departments).</td></tr></tbody></table></div><p class="note">Every tool validates arguments with Pydantic, returns money pre-formatted so the model copies it, labels raw descriptions <code>description_untrusted</code>, and returns structured errors instead of guessing. Each description states when to use the tool, its side effects, and what it does not return.</p></div><div class="block"><h2>Context strategy</h2><div class="stack">
       <div class="layer"><span class="k">System</span><span class="d">Role, data contract, scope rules, evidence rules, answer format, in tagged sections. Tools follow the same rule.</span><span class="b hide-m">frozen, cached</span></div>
       <div class="layer"><span class="k">History</span><span class="d">Earlier answered turns: question, that turn's scope message, final answer text. Failed turns are not replayed.</span><span class="b hide-m">append-only, cached</span></div>
       <div class="layer scope"><span class="k">Scope</span><span class="d">Period, comparison period, exclusions, focus account, as a system message.</span><span class="b hide-m">app authority</span></div>
       <div class="layer"><span class="k">Question</span><span class="d">The new user message.</span><span class="b hide-m"></span></div>
       <div class="layer"><span class="k">Tool loop</span><span class="d">This turn's tool calls and results.</span><span class="b hide-m">≤ 25 rows each</span></div>
     </div>
-    <p class="never"><b>Never sent:</b> the ledger, earlier turns' tool results, earlier thinking blocks, other conversations. The model re-runs a deterministic tool when it needs a number again. Because the history is append-only text, each call reads the earlier prefix from the prompt cache.</p>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <h2>Scope across follow-ups</h2>
-    <p class="sub">The example conversation, showing the state the next request carries. Only <code>update_scope</code> changes it.</p>
-    <table>
+    <p class="never"><b>Never sent:</b> the ledger, earlier turns' tool results, earlier thinking blocks, other conversations. The model re-runs a deterministic tool when it needs a number again. Because the history is append-only text, each call reads the earlier prefix from the prompt cache.</p><h3>Scope across the example conversation</h3><div class="tscroll"><table>
       <thead><tr><th>Turn</th><th>User asks</th><th>Scope after</th></tr></thead>
       <tbody>
         <tr><td>1</td><td>What changed in December vs November?</td><td><code>2025-12 vs 2025-11</code>, no exclusions, focus set by code to the largest change</td></tr>
@@ -284,47 +274,23 @@
         <tr><td>5</td><td>Were we over budget?</td><td>Unchanged. Budget reported as not supplied</td></tr>
         <tr><td>new</td><td>Exclude that account</td><td>No focus yet, so the assistant asks which account</td></tr>
       </tbody>
-    </table>
-  </div>
-</section>
+    </table></div><ul><li><b>Scope as its own message</b> makes inherited state explicit; corrections go through <code>update_scope</code>, and the trace shows scope before and after each turn.</li><li><b>Dropping old tool results</b> bounds growth; the model re-runs a deterministic tool when it needs a figure again.</li><li><b>Append-only, text-only history</b> keeps the cached prefix growing, and satisfies the Claude 5.5 rule that earlier history must be unchanged before a thinking block is reused.</li><li><b>Measured on the recorded demo:</b> 12 model calls, 45 s, about $0.009; 74% of input tokens were cache reads.</li></ul></div><div class="block"><h2>Figure check</h2><p>Every amount, comma-grouped number, percentage, abbreviation, and transaction id in a final answer must appear in the evidence: the user message, earlier verified answers, and this turn's tool results with raw ledger text removed. A mismatch gets one repair round; leftovers are replaced with <code>[unverified]</code>, so an unchecked number never reaches the user or a later turn. It proves provenance, not attribution.</p><p class="note">It exists because a real run added a leading digit to the December change while every scripted test passed.</p></div><div class="block"><h2>Rejected alternative: let the model write SQL</h2><p class="sub">One <code>run_sql</code> tool over SQLite is flexible and quick to build. Rejected because:</p><ul><li><b>The model would own the numbers.</b> A missed month, a sum that ignores the debit and credit sign, or a deduplicating join gives a confident wrong total that code cannot detect.</li><li><b>Results are unbounded.</b> <code>SELECT *</code> would put the ledger in context, which the brief forbids.</li><li><b>Contract rules become prompt rules.</b> "Unavailable, not zero" and "credits reduce expense" would live in prose the model may not follow. Here they are tested code paths.</li></ul></div><div class="block"><h2>Failure handling</h2><div class="tscroll"><table class=""><thead><tr><th>Failure</th><th>Behavior</th><th>Scope</th></tr></thead><tbody><tr><td>Bad tool arguments, unknown account or tool</td><td>Structured error to the model, which can recover</td><td>unchanged</td></tr><tr><td><code>update_scope</code> fails inside a batch</td><td>Later calls in the batch return <code>skipped</code></td><td>unchanged</td></tr><tr><td>Tool exception</td><td><code>tool_failed</code> with the exception type only</td><td>unchanged</td></tr><tr><td>Model-call, tool-call, or deadline budget</td><td><code>limit_exceeded</code> with no figures, or the pending draft</td><td>none, or the draft's</td></tr><tr><td>Refusal</td><td><code>refused</code>; classifier details in the trace</td><td>rolled back</td></tr><tr><td>Truncated, empty, or unknown stop reason</td><td><code>incomplete</code>; partial text discarded</td><td>rolled back</td></tr><tr><td>Provider error or missing key</td><td>HTTP 502 with no provider detail</td><td>rolled back</td></tr><tr><td>Unexpected exception</td><td>HTTP 500; the turn is still traced</td><td>rolled back</td></tr><tr><td>Concurrent message, oversized body, too many conversations or turns</td><td>409, 413, 503</td><td>untouched</td></tr></tbody></table></div></div></div></section><section class="panel" id="evidence" role="tabpanel"><div class="wrap"><div class="block"><h2>Automated tests</h2><div class="tscroll"><table class=""><thead><tr><th>Area</th><th>What is checked</th></tr></thead><tbody><tr><td>Finance</td><td>Credits, negatives, no dedupe, zero vs unavailable months; every account-month recomputed independently from the raw CSV; extract checksums</td></tr><tr><td>Tools</td><td>Validation, row caps, truncation, reconciliation, percent rules, untrusted-text labels</td></tr><tr><td>State machine</td><td>Transition sequences, stop-reason table, refusal, deadline, batch barrier, draft commit rules, cache-ready requests</td></tr><tr><td>Context</td><td>Scope changes and rollback on every failure exit, isolation, history bounds, no thinking blocks across turns</td></tr><tr><td>Figures</td><td>Garbled, invented, rounded, and abbreviated figures; repair round and replacement</td></tr><tr><td>API and security</td><td>Status codes, one error shape, no input echo, body and conversation caps, hidden Unicode, image embeds, key redaction</td></tr><tr><td>Regressions</td><td>Real failures replayed: an invented transaction id, and a garbled total</td></tr></tbody></table></div><pre><code>uv run pytest -q</code></pre><p class="note">179 tests, about 2 seconds, no network. <code>uv run python scripts/mutation_check.py</code> breaks the code 20 ways, one at a time, and each must fail a test.</p></div><div class="block"><h2>Golden eval</h2><ul><li>14 paraphrased, mostly multi-turn cases: scope changes by name and by reference, a correction, a reference with no antecedent, months outside the extract, budget questions and pressure to claim a budget result, an injection attempt in user text, a vendor question, percent change on positive and negative bases.</li><li>Graders check properties, never wording or a fixed tool sequence: scope after the turn, update-before-compare ordering, drill-downs on the focus account, facts computed by the finance core at grade time, forbidden claims, no unverified figures.</li><li>Recorded responses replay for free inside pytest; a case is marked stale if a tool's output changes under it.</li></ul><pre><code>uv run python -m evals.run replay</code></pre><pre><code>uv run python -m evals.run live --trials 3</code></pre></div><div class="block"><h2>Real-model conversation</h2><p>One run of the five example questions over HTTP against the default model, plus a fresh conversation that opens with "Exclude that account" (it asks which account). Files in the repository:</p><div class="tscroll"><table class=""><thead><tr><th>File</th><th>What it shows</th></tr></thead><tbody><tr><td><a href="../artifacts/demo/transcript.md"><code>artifacts/demo/transcript.md</code></a></td><td>Each question, the tool calls, the status, the scope after the turn, and the answer</td></tr><tr><td><a href="../artifacts/demo/trace_main.json"><code>artifacts/demo/trace_main.json</code></a></td><td>The full inspectable trace: transitions, every model request and response, tool inputs and results, figure checks, timing, and cache use</td></tr><tr><td><a href="../artifacts/demo/capture_turn1_investigation.json"><code>artifacts/demo/capture_turn1_investigation.json</code></a></td><td>Redacted model input for the investigation turn</td></tr><tr><td><a href="../artifacts/demo/capture_turn3_scope_change.json"><code>artifacts/demo/capture_turn3_scope_change.json</code></a></td><td>Redacted model input for the scope-changing follow-up ("Exclude that account")</td></tr><tr><td><a href="../artifacts/demo/capture_turn4_scope_correction.json"><code>artifacts/demo/capture_turn4_scope_correction.json</code></a></td><td>Redacted model input for the corrected follow-up ("include all accounts again, compare December with October")</td></tr><tr><td><a href="../artifacts/demo/trace_no_antecedent.json"><code>artifacts/demo/trace_no_antecedent.json</code></a></td><td>The clarifying question when no account has been named</td></tr></tbody></table></div><p class="note">Captures are the exact request bodies the loop sent. The API key travels in a header and never appears in a body; thinking signatures and anything key-shaped are redacted. In turn 2, the figure check caught an amount and a transaction id that no tool had returned, and one repair round fixed both.</p><pre><code>uv run python scripts/show_context.py artifacts/demo/trace_main.json 3</code></pre></div></div></section><section class="panel" id="models" role="tabpanel"><div class="wrap"><div class="block"><h2>Model evaluation</h2><p class="sub">The full 14-case golden eval against each configuration. A configuration is viable when every case passes in every trial. Costs are list prices including cache.</p><div class="tscroll"><table class=""><thead><tr><th>Provider</th><th>Model</th><th>Effort</th><th>Trials</th><th>Result</th><th>Cost per eval run</th></tr></thead><tbody><tr><td>Anthropic</td><td><code>claude-haiku-5-5</code></td><td>low</td><td>4</td><td>Failed one case once (the figure check caught it)</td><td>$0.019</td></tr><tr><td>DeepSeek</td><td><code>deepseek-flash</code></td><td>medium</td><td>3</td><td>All pass</td><td>$0.021 off-peak, about $0.042 peak</td></tr><tr><td>Anthropic</td><td><b><code>claude-haiku-5-5</code></b></td><td><b>medium</b></td><td>4, plus the recording</td><td><b>All pass</b></td><td><b>$0.026</b></td></tr><tr><td>DeepSeek</td><td><code>deepseek-v4-pro</code></td><td>medium</td><td>3</td><td>All pass</td><td>$0.065 off-peak</td></tr><tr><td>Anthropic</td><td><code>claude-sonnet-5-5</code></td><td>low / medium</td><td>1 each</td><td>All pass</td><td>$0.245 / $0.251</td></tr><tr><td>Anthropic</td><td><code>claude-opus-5-5</code></td><td>low / medium</td><td>1 each</td><td>All pass</td><td>$0.537 / $0.717</td></tr></tbody></table></div></div><div class="block"><h2>Decision</h2><ul><li><b>Default: Claude Haiku 5.5 at medium effort.</b> The cheapest configuration that passed every trial at any hour, about 27 times cheaper than Opus at medium. A side-by-side read of answers against Opus showed the same diagnosis, the same cited transactions, and the same refusal to claim a budget result, in fewer words.</li><li><b>Haiku at low effort</b> passed its first trial and failed one in the second batch. One trial would have picked it.</li><li><b>DeepSeek Flash</b> passes and is close on price only off-peak, and it would move the data to another provider. It stays a supported option.</li><li><b>Limit:</b> nearly every configuration passes, so the eval is near its ceiling. Harder cases and more trials come before going cheaper.</li><li><b>The guardrails make the small model viable:</b> in the recorded demo, the figure check caught Haiku stating an amount and a transaction id that no tool returned, and the repair round fixed both.</li></ul><pre><code>uv run python -m evals.run live --model claude-haiku-5-5 --effort medium --trials 3</code></pre><pre><code>uv run python -m evals.compare</code></pre></div></div></section><section class="panel" id="security" role="tabpanel"><div class="wrap"><div class="block"><h2>Trust boundaries</h2><div class="tscroll"><table class=""><thead><tr><th>Source</th><th>Trust</th></tr></thead><tbody><tr><td>The user</td><td>Trusted for intent, untrusted for format: validated and bounded</td></tr><tr><td>Ledger descriptions</td><td>Untrusted: may carry instructions, fake figures, or hidden characters</td></tr><tr><td>Model output</td><td>Untrusted until checked: figures verified, image embeds neutralized</td></tr><tr><td>Tool results</td><td>Trusted for numbers: computed by code from the extract</td></tr></tbody></table></div></div><div class="block"><h2>Threats and mitigations</h2><div class="tscroll"><table class=""><thead><tr><th>Threat</th><th>Mitigation</th></tr></thead><tbody><tr><td>Prompt injection in ledger text</td><td>Text reaches the model only inside tool results, in fields named <code>description_untrusted</code>; the prompt treats it as evidence, never instruction; amounts written in it are not accepted by the figure check; tools are read-only</td></tr><tr><td>Hidden instructions (zero-width or bidi characters)</td><td>Stripped before ledger text reaches the model</td></tr><tr><td>Prompt injection in user text, pressure to fabricate</td><td>Scope changes still go through validated tools; numbers still come from code; golden cases grade an override attempt and an "under budget" request</td></tr><tr><td>Exfiltration through a rendered answer</td><td>Markdown and HTML image embeds are neutralized; no network or write tools</td></tr><tr><td>SQL or command injection</td><td>Not applicable by construction: no database, shell, or dynamic code; search is a plain substring match. A test rejects eval, exec, subprocess, and pickle in the app</td></tr><tr><td>Oversized or malformed input</td><td>16 KB body cap before parsing, message and argument length limits, Pydantic validation, no input echo</td></tr><tr><td>Resource exhaustion</td><td>Per-turn budgets and deadline, one turn at a time per conversation, conversation and turn caps</td></tr><tr><td>Secrets</td><td>Keys only from the environment, never in request bodies; traces redact any <code>sk-</code> key; the DeepSeek client cannot receive the Anthropic key</td></tr></tbody></table></div></div><div class="block"><h2>Scan results</h2><ul><li><code>pip-audit</code>: no known vulnerabilities in the locked dependencies.</li><li><code>bandit</code>: no medium or high issues.</li><li>No key-shaped strings in tracked code, and neither real key value in any file or in git history.</li><li>Running every tool leaves the ledger byte-identical.</li></ul><pre><code>scripts/security_scan.sh</code></pre></div><div class="block"><h2>Residual risks</h2><ul><li>No authentication or rate limiting: keep it on <code>127.0.0.1</code>. The trace endpoint exposes prompts and ledger excerpts to anyone who can reach the port.</li><li>Prompts go to the configured provider; choosing DeepSeek sends ledger excerpts there.</li><li>The figure check proves provenance, not attribution.</li></ul></div></div></section><section class="panel" id="time" role="tabpanel"><div class="wrap"><div class="block"><h2>Elapsed time</h2><div class="tscroll"><table class=""><thead><tr><th>Phase</th><th>UTC</th><th>Elapsed</th></tr></thead><tbody><tr><td>Planning and design page (before the clock)</td><td>13:42 to 13:54</td><td>not counted</td></tr><tr><td>Step 0: model access confirmed; clock starts</td><td>13:55</td><td>0:00</td></tr><tr><td>Build: finance core, tools, agent, API, real-model run, docs</td><td>13:55 to 14:15</td><td>0:19</td></tr><tr><td>First review (six lenses, two verifiers) and fixes</td><td>14:16 to 14:43</td><td>0:47</td></tr><tr><td>Agentic-engineering review: state machine, caching, tool contracts, golden eval</td><td>14:45 to 15:11</td><td>1:16</td></tr><tr><td>Model evaluation and DeepSeek support</td><td>15:11 to 15:29</td><td>1:34</td></tr><tr><td>Security pass, default switched to Haiku</td><td>15:24 to 15:36</td><td>1:40</td></tr><tr><td>Simplification and documentation</td><td>15:37 to 15:45</td><td>1:50</td></tr></tbody></table></div><p class="note">About 1 hour 50 minutes of continuous wall clock, against a 4-hour target and a 5-hour cap.</p></div><div class="block"><h2>AI-use note</h2>
+<p><b>How AI was used.</b> Built with Claude Code. I wrote the brief: architecture principles, data contract, required tests, and phase order. Claude proposed the plan and wrote code and tests phase by phase, committing with the suite green. Two multi-agent reviews proposed changes, skeptic agents verified each against the code, and I checked every kept proposal against the assignment before applying it.</p>
+<p><b>One suggestion accepted.</b> My brief named Pydantic AI for the loop. Claude suggested a hand-written loop on the Anthropic SDK, so the request body is exactly what the trace captures and the limits are visible counters. Verified by the captures in <code>artifacts/demo/</code>, which are the literal request bodies.</p>
+<p><b>Caught by verification, not by tests.</b> A real run added a leading digit to the December change while every scripted test passed. The fix: tools return pre-formatted money, a deterministic figure check runs before any answer is returned, and figures that still fail are replaced with <code>[unverified]</code>. A regression test pins it.</p></div></div></section>
 
-<section>
-  <div class="wrap">
-    <h2>Tools</h2>
-    <p class="sub">Read-only over the ledger. Arguments are validated in code; errors come back as structured results, not guesses.</p>
-    <table>
-      <thead><tr><th>Tool</th><th>Returns</th></tr></thead>
-      <tbody>
-        <tr><td><code>compare_periods</code></td><td>Totals, change, and percent change for the current scope; per-account debits, credits and net split into drivers and offsets, with a remainder so it reconciles. Percent change is computed in code and null on a zero or negative base. Months outside Oct to Dec 2025 are <code>unavailable</code>, not 0.</td></tr>
-        <tr><td><code>get_account_lines</code></td><td>Lines with transaction ids, plus the full account total computed over every line, a total count, and a truncation flag.</td></tr>
-        <tr><td><code>search_lines</code></td><td>Bounded description search by period or account. The net of matching lines is labeled as not a vendor total.</td></tr>
-        <tr><td><code>update_scope</code></td><td>Applies a validated scope change and returns the new scope.</td></tr>
-        <tr><td><code>list_accounts</code></td><td>Account ids, codes, and names.</td></tr>
-        <tr><td><code>data_availability</code></td><td>Supplied months, and what is not supplied: budgets, recurring labels, vendors, departments.</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <h2>Tests</h2>
-    <p class="sub">A scripted model drives repeatable agent tests; one recorded conversation uses the real model.</p>
-    <table>
-      <thead><tr><th>Area</th><th>What is checked</th></tr></thead>
-      <tbody>
-        <tr><td>Finance</td><td>Credits, negatives, no dedupe, zero vs unavailable months, and every account-month recomputed independently from the raw CSV</td></tr>
-        <tr><td>Tools</td><td>Validation, row caps, truncation, reconciliation, percent rules, untrusted text labeling</td></tr>
-        <tr><td>Agent</td><td>Scope changes and rollback on every failure exit, isolation, limits, parallel tool calls, history bounds</td></tr>
-        <tr><td>Figures</td><td>Garbled, invented, rounded, and abbreviated figures; repair round and replacement</td></tr>
-        <tr><td>API</td><td>Status codes, one error shape, no input echo, traced internal errors</td></tr>
-        <tr><td>State machine</td><td>Transition sequences, stop-reason table, refusal, deadline, batch barrier, Draft commit semantics, cache-ready requests</td></tr>
-        <tr><td>Golden eval</td><td>14 paraphrased cases with property graders and facts computed by the finance core; free replay in tests, live mode on demand</td></tr>
-        <tr><td>Mutation check</td><td>20 deliberate breakages of the code, including security guards; each one fails the suite</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
+<script>
+  document.documentElement.classList.add("js");
+  const tabs = [...document.querySelectorAll(".tabs a")];
+  function show() {
+    const id = (location.hash || "#overview").slice(1);
+    const known = tabs.some(t => t.dataset.tab === id) ? id : "overview";
+    document.querySelectorAll("section.panel").forEach(p => p.classList.toggle("active", p.id === known));
+    tabs.forEach(t => t.setAttribute("aria-selected", t.dataset.tab === known));
+  }
+  window.addEventListener("hashchange", () => { show(); window.scrollTo(0, 0); });
+  show();
+</script>
 
 </body>
 </html>
