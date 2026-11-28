@@ -128,6 +128,65 @@
 
 <section>
   <div class="wrap">
+    <h2>The turn as a state machine</h2>
+    <p class="sub">One user message runs through five named states. Every edge taken is recorded in the trace, and budgets are checked before every model call.</p>
+    <figure>
+      <svg viewBox="0 0 900 290" role="img" aria-label="State machine: a turn starts, calls the model, runs tools and returns to the model until the model answers, then checks figures. Clean answers finish. Unmatched figures get one repair request back to the model. Budget, provider error, refusal, or incomplete responses end the turn, returning a pending draft if one exists." font-family="'Zalando Sans', system-ui, sans-serif">
+        <defs>
+          <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-opacity="0.35">
+          <rect x="40" y="130" width="120" height="48" rx="3"/>
+          <rect x="230" y="130" width="150" height="48" rx="3"/>
+          <rect x="230" y="20" width="150" height="48" rx="3"/>
+          <rect x="470" y="20" width="160" height="48" rx="3"/>
+          <rect x="720" y="130" width="150" height="48" rx="3"/>
+        </g>
+        <rect x="470" y="130" width="160" height="48" rx="3" fill="none" stroke="#1F49DB" stroke-width="1.5"/>
+        <g fill="currentColor" font-size="13" text-anchor="middle">
+          <text x="100" y="150">turn starts</text>
+          <text x="305" y="150">CALL_MODEL</text>
+          <text x="305" y="40">RUN_TOOLS</text>
+          <text x="550" y="150" fill="#1F49DB">CHECK_FIGURES</text>
+          <text x="550" y="40">REPAIR</text>
+          <text x="795" y="150">DONE</text>
+        </g>
+        <g fill="currentColor" fill-opacity="0.55" font-size="10.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">
+          <text x="100" y="167">scope copy, budgets</text>
+          <text x="305" y="167">classify stop reason</text>
+          <text x="305" y="57">emitted order, barrier</text>
+          <text x="550" y="167">vs tool output</text>
+          <text x="550" y="57">once, keeps a Draft</text>
+          <text x="795" y="167">record, commit scope</text>
+        </g>
+        <g stroke="currentColor" stroke-opacity="0.7" fill="none">
+          <line x1="160" y1="154" x2="228" y2="154" marker-end="url(#a3)"/>
+          <line x1="285" y1="130" x2="285" y2="70" marker-end="url(#a3)"/>
+          <line x1="325" y1="68" x2="325" y2="128" marker-end="url(#a3)"/>
+          <line x1="380" y1="154" x2="468" y2="154" marker-end="url(#a3)"/>
+          <line x1="530" y1="130" x2="530" y2="70" marker-end="url(#a3)"/>
+          <polyline points="470,58 405,58 405,140 382,140" marker-end="url(#a3)"/>
+          <line x1="630" y1="154" x2="718" y2="154" marker-end="url(#a3)"/>
+          <polyline points="305,178 305,238 795,238 795,180" stroke-dasharray="5 4" marker-end="url(#a3)"/>
+        </g>
+        <g fill="currentColor" fill-opacity="0.65" font-size="10.5" font-family="ui-monospace, Menlo, monospace">
+          <text x="236" y="104">tool_use</text>
+          <text x="331" y="104">results</text>
+          <text x="424" y="147" text-anchor="middle">final</text>
+          <text x="536" y="104">unmatched</text>
+          <text x="410" y="96">ask to fix</text>
+          <text x="674" y="147" text-anchor="middle">clean</text>
+          <text x="674" y="170" text-anchor="middle">after repair</text>
+          <text x="550" y="258" text-anchor="middle">budget · model_error · refusal · incomplete: fixed message, or the pending Draft</text>
+        </g>
+      </svg>
+      <figcaption>Tools from a truncated or refused response never run. If an update_scope call fails, the rest of its batch is skipped. A turn commits exactly one scope: the working copy for a normal answer, the Draft's own scope when a Draft is returned, and nothing for a failure.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
     <h2>One request, end to end</h2>
     <p class="sub">What happens on <code>POST /conversations/{id}/messages</code>. Steps 3 to 7 repeat while the model keeps asking for tools.</p>
     <figure>
@@ -201,13 +260,13 @@
     <h2>What the model sees</h2>
     <p class="sub">Every request is assembled in this order. Within a turn the tool loop is append-only.</p>
     <div class="stack">
-      <div class="layer"><span class="k">System</span><span class="d">Data contract and rules: code owns numbers, cite transaction ids, separate facts from causes, ask when a reference is unclear.</span><span class="b hide-m">frozen</span></div>
-      <div class="layer"><span class="k">History</span><span class="d">Earlier answered turns as question and final answer text. Failed turns are not replayed.</span><span class="b hide-m">no tool results</span></div>
+      <div class="layer"><span class="k">System</span><span class="d">Role, data contract, scope rules, evidence rules, answer format, in tagged sections. Tools follow the same rule.</span><span class="b hide-m">frozen, cached</span></div>
+      <div class="layer"><span class="k">History</span><span class="d">Earlier answered turns: question, that turn's scope message, final answer text. Failed turns are not replayed.</span><span class="b hide-m">append-only, cached</span></div>
       <div class="layer scope"><span class="k">Scope</span><span class="d">Period, comparison period, exclusions, focus account, as a system message.</span><span class="b hide-m">app authority</span></div>
       <div class="layer"><span class="k">Question</span><span class="d">The new user message.</span><span class="b hide-m"></span></div>
       <div class="layer"><span class="k">Tool loop</span><span class="d">This turn's tool calls and results.</span><span class="b hide-m">≤ 25 rows each</span></div>
     </div>
-    <p class="never"><b>Never sent:</b> the ledger, earlier turns' tool results, thinking blocks, other conversations. The model re-runs a deterministic tool when it needs a number again.</p>
+    <p class="never"><b>Never sent:</b> the ledger, earlier turns' tool results, earlier thinking blocks, other conversations. The model re-runs a deterministic tool when it needs a number again. Because the history is append-only text, each call reads the earlier prefix from the prompt cache.</p>
   </div>
 </section>
 
@@ -259,7 +318,9 @@
         <tr><td>Agent</td><td>Scope changes and rollback on every failure exit, isolation, limits, parallel tool calls, history bounds</td></tr>
         <tr><td>Figures</td><td>Garbled, invented, rounded, and abbreviated figures; repair round and replacement</td></tr>
         <tr><td>API</td><td>Status codes, one error shape, no input echo, traced internal errors</td></tr>
-        <tr><td>Mutation check</td><td>12 deliberate breakages of the code; each one fails the suite</td></tr>
+        <tr><td>State machine</td><td>Transition sequences, stop-reason table, refusal, deadline, batch barrier, Draft commit semantics, cache-ready requests</td></tr>
+        <tr><td>Golden eval</td><td>14 paraphrased cases with property graders and facts computed by the finance core; free replay in tests, live mode on demand</td></tr>
+        <tr><td>Mutation check</td><td>17 deliberate breakages of the code; each one fails the suite</td></tr>
       </tbody>
     </table>
   </div>
