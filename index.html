@@ -29,6 +29,8 @@
   h3{font-weight:500;font-size:14px;margin:26px 0 8px;color:var(--muted);}
   .sub{color:var(--muted);max-width:70ch;margin-bottom:18px;font-size:14.5px;}
   .note{font-size:13px;color:var(--faint);margin-top:12px;}
+  .dn{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:500;margin-right:10px;vertical-align:3px;}
+  h2 .badge{font-size:11px;vertical-align:4px;margin-left:8px;}
   .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:6px 0 4px;}
   .stat{border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px;background:var(--bg);}
   .stat .n{font-family:var(--sans);font-size:30px;font-weight:300;letter-spacing:-0.02em;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;}
@@ -95,7 +97,7 @@
   <h1>Ledger Agent</h1>
   <p>A read-only assistant for a monthly expense review. The model picks tools and explains; code computes every number, owns the scope, and checks every figure.</p>
 </div>
-<nav class="tabs" role="tablist"><div class="wrap"><a href="#overview" role="tab" data-tab="overview">Overview</a><a href="#api" role="tab" data-tab="api">API</a><a href="#design" role="tab" data-tab="design">Design</a><a href="#evidence" role="tab" data-tab="evidence">Evidence</a><a href="#models" role="tab" data-tab="models">Models</a><a href="#security" role="tab" data-tab="security">Security</a><a href="#time" role="tab" data-tab="time">Time and AI use</a></div>
+<nav class="tabs" role="tablist"><div class="wrap"><a href="#overview" role="tab" data-tab="overview">Overview</a><a href="#deliverables" role="tab" data-tab="deliverables">Deliverables</a><a href="#api" role="tab" data-tab="api">API</a><a href="#design" role="tab" data-tab="design">Design</a><a href="#evidence" role="tab" data-tab="evidence">Evidence</a><a href="#models" role="tab" data-tab="models">Models</a><a href="#security" role="tab" data-tab="security">Security</a></div>
 </nav>
 <section class="panel" id="tab-overview" data-panel="overview" role="tabpanel"><div class="wrap"><div class="block"><h2>At a glance</h2><div class="stats"><div class="stat"><div class="n">179</div>
 <div class="k">automated tests, no network</div>
@@ -117,21 +119,27 @@
 </div>
 </div>
 </div>
-<div class="block"><h2>Submission checklist</h2><div class="cards c3"><a class="card" href="#overview"><span class="ci good">✓</span><div class="ct">Pinned dependencies and commands</div>
-<div class="cd"><code>pyproject.toml</code>, <code>uv.lock</code>; quickstart below</div>
-</a><a class="card" href="#api"><span class="ci good">✓</span><div class="ct">README</div>
-<div class="cd">API examples, model config, assumptions, gaps</div>
-</a><a class="card" href="#design"><span class="ci good">✓</span><div class="ct">Short design note</div>
-<div class="cd">Architecture, rejected alternative, tools, context, failures</div>
-</a><a class="card" href="#evidence"><span class="ci good">✓</span><div class="ct">Tests and a real-model run</div>
-<div class="cd">Trace and redacted captures</div>
-</a><a class="card" href="#time"><span class="ci good">✓</span><div class="ct">Elapsed time and AI use</div>
-<div class="cd">About 1 hour 50 minutes</div>
-</a><a class="card" href="#models"><span class="ci ">+</span><div class="ct">Also included</div>
-<div class="cd">Model evaluation and security review</div>
-</a></div>
+<div class="block"><h2>How it works</h2><div class="cards c3"><div class="card"><span class="ci ">1</span><div class="ct">The model routes</div>
+<div class="cd">Picks read-only tools and writes the explanation</div>
 </div>
-<div class="block"><h2>Quickstart</h2><p class="sub">Python 3.13 and uv. Runs from a fresh clone. Without a key the server still starts and messages return 502.</p><pre class="term"><code><span class="c"># install the pinned dependencies</span>
+<div class="card"><span class="ci ">2</span><div class="ct">Code owns every number</div>
+<div class="cd">Decimal finance core; the model never sees the ledger</div>
+</div>
+<div class="card"><span class="ci ">3</span><div class="ct">Every figure is checked</div>
+<div class="cd">Unmatched figures get one repair, then [unverified]</div>
+</div>
+<div class="card"><span class="ci ">4</span><div class="ct">Scope is explicit state</div>
+<div class="cd">Follow-ups inherit it; corrections replace it</div>
+</div>
+<div class="card"><span class="ci ">5</span><div class="ct">Bounded and traced</div>
+<div class="cd">Budgets, deadline, every model input recorded</div>
+</div>
+<div class="card"><span class="ci ">6</span><div class="ct">Cheapest viable model</div>
+<div class="cd">Haiku 5.5, chosen by the golden eval</div>
+</div>
+</div>
+</div>
+<div class="block"><h2>Quickstart</h2><p class="sub">Python 3.13 and uv. Runs from a fresh clone.</p><pre class="term"><code><span class="c"># install the pinned dependencies</span>
 uv sync
 <span class="c"># 179 tests, about 2 s, no key needed</span>
 uv run pytest -q
@@ -140,16 +148,53 @@ export ANTHROPIC_API_KEY=...
 <span class="c"># local only: binds to 127.0.0.1</span>
 uv run uvicorn app.api:create_app --factory --port 8000</code></pre>
 </div>
-<div class="block"><h2>Configuration</h2><div class="tscroll"><table><thead><tr><th>Setting</th><th>Default</th><th>Override</th></tr>
-</thead><tbody><tr><td>Model</td><td><code>claude-haiku-5-5</code> · effort <code>medium</code></td><td><code>LEDGER_AGENT_MODEL</code>, <code>LEDGER_AGENT_EFFORT</code></td></tr>
-<tr><td>Provider</td><td><code>anthropic</code></td><td><code>LEDGER_AGENT_PROVIDER=deepseek</code> + <code>DEEPSEEK_API_KEY</code></td></tr>
-<tr><td>Budgets per message</td><td>8 model calls · 12 tool calls · 180 s</td><td><code>AgentConfig</code></td></tr>
-<tr><td>History</td><td>8 answered turns, text + scope</td><td><code>AgentConfig.history_turns</code></td></tr>
-<tr><td>Caching / fallback</td><td>Cached prefix · fallback on Opus and Sonnet only</td><td><code>build_request</code></td></tr>
+<div class="block"><h2>Where to look</h2><div class="cards c3"><a class="card" href="#deliverables"><div class="ct">Deliverables</div>
+<div class="cd">Everything the assignment asks for, item by item</div>
+</a><a class="card" href="#api"><div class="ct">API</div>
+<div class="cd">Endpoints, statuses, curl examples</div>
+</a><a class="card" href="#design"><div class="ct">Design</div>
+<div class="cd">Architecture, state machine, tools, context, failures</div>
+</a><a class="card" href="#evidence"><div class="ct">Evidence</div>
+<div class="cd">Tests, golden eval, the real-model trace</div>
+</a><a class="card" href="#models"><div class="ct">Models</div>
+<div class="cd">Cost and quality across eight configurations</div>
+</a><a class="card" href="#security"><div class="ct">Security</div>
+<div class="cd">Trust boundary, threats, scans</div>
+</a></div>
+</div>
+</div>
+</section>
+<section class="panel" id="tab-deliverables" data-panel="deliverables" role="tabpanel"><div class="wrap"><div class="block"><h2><span class="dn">1</span>Dependency manifest and commands <span class="badge good">✓ included</span></h2><div class="tscroll"><table><thead><tr><th>What</th><th>Where or command</th></tr>
+</thead><tbody><tr><td>Pinned dependencies</td><td><code>pyproject.toml</code> (exact versions) · <code>uv.lock</code> (hashes)</td></tr>
+<tr><td>Setup</td><td><code>uv sync</code></td></tr>
+<tr><td>Test</td><td><code>uv run pytest -q</code> · 179 tests, no key or network</td></tr>
+<tr><td>Run</td><td><code>uv run uvicorn app.api:create_app --factory --port 8000</code></td></tr>
+<tr><td>Demo</td><td><code>uv run python scripts/run_demo.py</code> · the recorded conversation</td></tr>
+<tr><td>Eval</td><td><code>uv run python -m evals.run replay</code> · free; <code>live --trials 3</code> for the real model</td></tr>
 </tbody></table>
 </div>
-<p class="note">No secrets in the repository. The DeepSeek client is built only from its own key.</p></div>
-<div class="block"><h2>Assumptions</h2><div class="cards c3"><div class="card"><div class="ct">Dec vs Nov by default</div>
+</div>
+<div class="block"><h2><span class="dn">2</span>README <span class="badge good">✓ included</span></h2><p class="sub"><code>README.md</code> in the repository root covers all four; the same content is here.</p><div class="cards c4"><a class="card" href="#api"><div class="ct">API examples</div>
+<div class="cd">Endpoints, statuses, curl examples</div>
+</a><div class="card"><div class="ct">Model configuration</div>
+<div class="cd">Environment variables only, no secrets</div>
+</div>
+<div class="card"><div class="ct">Assumptions</div>
+<div class="cd">Listed below and in the README</div>
+</div>
+<div class="card"><div class="ct">Known gaps</div>
+<div class="cd">Listed below and in the README</div>
+</div>
+</div>
+<h3>Model configuration</h3><div class="tscroll"><table><thead><tr><th>Setting</th><th>Default</th><th>Override</th></tr>
+</thead><tbody><tr><td>Provider</td><td><code>anthropic</code> · key <code>ANTHROPIC_API_KEY</code></td><td><code>LEDGER_AGENT_PROVIDER=deepseek</code> · key <code>DEEPSEEK_API_KEY</code></td></tr>
+<tr><td>Model</td><td><code>claude-haiku-5-5</code></td><td><code>LEDGER_AGENT_MODEL</code></td></tr>
+<tr><td>Effort</td><td><code>medium</code></td><td><code>LEDGER_AGENT_EFFORT</code></td></tr>
+<tr><td>Budgets per message</td><td>8 model calls · 12 tool calls · 180 s</td><td><code>AgentConfig</code></td></tr>
+<tr><td>History and caching</td><td>8 answered turns · cached prefix</td><td><code>AgentConfig</code>, <code>build_request</code></td></tr>
+</tbody></table>
+</div>
+<h3>Assumptions</h3><div class="cards c3"><div class="card"><div class="ct">Dec vs Nov by default</div>
 <div class="cd">The review the brief describes</div>
 </div>
 <div class="card"><div class="ct">"Largest change"</div>
@@ -168,8 +213,7 @@ uv run uvicorn app.api:create_app --factory --port 8000</code></pre>
 <div class="cd">Bad ids, accounts, currency, amounts, or dates fail loudly</div>
 </div>
 </div>
-</div>
-<div class="block"><h2>Known gaps</h2><div class="cards c3"><div class="card"><span class="ci warn">!</span><div class="ct">In-memory, no auth</div>
+<h3>Known gaps</h3><div class="cards c3"><div class="card"><span class="ci warn">!</span><div class="ct">In-memory, no auth</div>
 <div class="cd">Single process, local use only</div>
 </div>
 <div class="card"><span class="ci warn">!</span><div class="ct">Provenance, not attribution</div>
@@ -186,6 +230,65 @@ uv run uvicorn app.api:create_app --factory --port 8000</code></pre>
 </div>
 <div class="card"><span class="ci warn">!</span><div class="ct">Eval near ceiling</div>
 <div class="cd">Harder cases before going cheaper</div>
+</div>
+</div>
+</div>
+<div class="block"><h2><span class="dn">3</span>Short design note <span class="badge good">✓ included</span></h2><p class="sub">The Design tab is the design note.</p><div class="cards c3"><a class="card" href="#design"><div class="ct">Architectural choices</div>
+<div class="cd">One agent, hand-written state machine, code-owned numbers</div>
+</a><a class="card" href="#design"><div class="ct">Rejected alternative</div>
+<div class="cd">Model-written SQL, shown side by side with typed tools</div>
+</a><a class="card" href="#design"><div class="ct">Tool boundaries</div>
+<div class="cd">Six read-only tools, each with a contract and a bound</div>
+</a><a class="card" href="#design"><div class="ct">Context strategy</div>
+<div class="cd">Frozen cached prefix, text history, scope as its own message</div>
+</a><a class="card" href="#design"><div class="ct">Failure handling</div>
+<div class="cd">Every failure mode, its behavior, and what happens to scope</div>
+</a></div>
+</div>
+<div class="block"><h2><span class="dn">4</span>Automated tests and the real-model conversation <span class="badge good">✓ included</span></h2><p class="sub">Files are in <code>artifacts/demo/</code>. Keys never appear in request bodies; signatures are redacted.</p><div class="stats"><div class="stat"><div class="n">179</div>
+<div class="k">automated tests</div>
+</div>
+<div class="stat"><div class="n">14/14</div>
+<div class="k">golden eval cases</div>
+</div>
+<div class="stat"><div class="n">20/20</div>
+<div class="k">bugs caught by tests</div>
+</div>
+</div>
+<div class="cards c3"><a class="card" href="../artifacts/demo/transcript.md"><div class="ct">Transcript</div>
+<div class="cd">The five example questions, scope after each turn</div>
+</a><a class="card" href="../artifacts/demo/trace_main.json"><div class="ct">Inspectable trace</div>
+<div class="cd">Transitions, requests, tools, figure checks, timing</div>
+</a><a class="card" href="../artifacts/demo/capture_turn1_investigation.json"><div class="ct">Investigation input</div>
+<div class="cd">Redacted model input, turn 1</div>
+</a><a class="card" href="../artifacts/demo/capture_turn3_scope_change.json"><div class="ct">Scope-change input</div>
+<div class="cd">Redacted model input, turn 3</div>
+</a><a class="card" href="../artifacts/demo/capture_turn4_scope_correction.json"><div class="ct">Corrected follow-up input</div>
+<div class="cd">Redacted model input, turn 4</div>
+</a><a class="card" href="#evidence"><div class="ct">Charts and details</div>
+<div class="cd">Tests by area, eval cases, mutations</div>
+</a></div>
+</div>
+<div class="block"><h2><span class="dn">5</span>Elapsed time and AI-use note <span class="badge good">✓ included</span></h2><p class="sub">UTC. Gray: before the clock started, after the model access check.</p><div class="stats"><div class="stat"><div class="n">1 h 50 m</div>
+<div class="k">continuous wall clock</div>
+</div>
+<div class="stat"><div class="n">19 m</div>
+<div class="k">to a working build</div>
+</div>
+<div class="stat"><div class="n">4 h</div>
+<div class="k">target · 5 h cap</div>
+</div>
+</div>
+<figure><svg viewBox="0 0 900 232" role="img" aria-label="Timeline in UTC: planning 13:42 to 13:54 before the clock, build 13:55 to 14:15, first review 14:16 to 14:43, agentic review 14:45 to 15:11, model evaluation 15:11 to 15:29, security 15:24 to 15:36, simplification and docs 15:37 to 15:45." font-family="'Zalando Sans', system-ui, sans-serif"><line x1="322.3" y1="24" x2="322.3" y2="232" stroke="rgba(13,16,24,0.14)"/><text x="322.3" y="18" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748B">13:45</text><line x1="389.2" y1="24" x2="389.2" y2="232" stroke="rgba(13,16,24,0.14)"/><text x="389.2" y="18" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748B">14:00</text><line x1="456.2" y1="24" x2="456.2" y2="232" stroke="rgba(13,16,24,0.14)"/><text x="456.2" y="18" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748B">14:15</text><line x1="523.1" y1="24" x2="523.1" y2="232" stroke="rgba(13,16,24,0.14)"/><text x="523.1" y="18" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748B">14:30</text><line x1="590.0" y1="24" x2="590.0" y2="232" stroke="rgba(13,16,24,0.14)"/><text x="590.0" y="18" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748B">14:45</text><line x1="656.9" y1="24" x2="656.9" y2="232" stroke="rgba(13,16,24,0.14)"/><text x="656.9" y="18" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748B">15:00</text><line x1="723.8" y1="24" x2="723.8" y2="232" stroke="rgba(13,16,24,0.14)"/><text x="723.8" y="18" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748B">15:15</text><line x1="790.8" y1="24" x2="790.8" y2="232" stroke="rgba(13,16,24,0.14)"/><text x="790.8" y="18" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748B">15:30</text><line x1="857.7" y1="24" x2="857.7" y2="232" stroke="rgba(13,16,24,0.14)"/><text x="857.7" y="18" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748B">15:45</text><g><title>Planning (before the clock): 13:42 to 13:54 UTC</title><text x="288" y="42" text-anchor="end" font-size="12.5" fill="#0D1018">Planning (before the clock)</text><rect x="308.9" y="30" width="53.5" height="16" rx="4" fill="#94A3B8"/></g><g><title>Build: 13:55 to 14:15 UTC</title><text x="288" y="70" text-anchor="end" font-size="12.5" fill="#0D1018">Build</text><rect x="366.9" y="58" width="89.2" height="16" rx="4" fill="#1F49DB"/></g><g><title>First review and fixes: 14:16 to 14:43 UTC</title><text x="288" y="98" text-anchor="end" font-size="12.5" fill="#0D1018">First review and fixes</text><rect x="460.6" y="86" width="120.5" height="16" rx="4" fill="#1F49DB"/></g><g><title>Agentic-engineering review: 14:45 to 15:11 UTC</title><text x="288" y="126" text-anchor="end" font-size="12.5" fill="#0D1018">Agentic-engineering review</text><rect x="590.0" y="114" width="116.0" height="16" rx="4" fill="#1F49DB"/></g><g><title>Model evaluation: 15:11 to 15:29 UTC</title><text x="288" y="154" text-anchor="end" font-size="12.5" fill="#0D1018">Model evaluation</text><rect x="706.0" y="142" width="80.3" height="16" rx="4" fill="#1F49DB"/></g><g><title>Security pass: 15:24 to 15:36 UTC</title><text x="288" y="182" text-anchor="end" font-size="12.5" fill="#0D1018">Security pass</text><rect x="764.0" y="170" width="53.5" height="16" rx="4" fill="#1F49DB"/></g><g><title>Simplification and docs: 15:37 to 15:45 UTC</title><text x="288" y="210" text-anchor="end" font-size="12.5" fill="#0D1018">Simplification and docs</text><rect x="822.0" y="198" width="35.7" height="16" rx="4" fill="#1F49DB"/></g></svg>
+</figure>
+<div class="cards c3"><div class="card"><div class="ct">How AI was used</div>
+<div class="cd">Claude Code built it phase by phase from my brief. Two multi-agent reviews proposed changes; skeptic agents verified each; I checked every one against the assignment.</div>
+</div>
+<div class="card"><div class="ct">Suggestion accepted</div>
+<div class="cd">A hand-written loop on the Anthropic SDK instead of Pydantic AI, so the request is the capture. Verified by the captured request bodies.</div>
+</div>
+<div class="card"><div class="ct">Caught by verification</div>
+<div class="cd">A real run added a digit to a total while every scripted test passed. Fixed with pre-formatted money and the figure check; a regression test pins it.</div>
 </div>
 </div>
 </div>
@@ -581,32 +684,6 @@ scripts/security_scan.sh</code></pre>
 </div>
 <div class="card"><span class="ci warn">!</span><div class="ct">Attribution unchecked</div>
 <div class="cd">Provenance only</div>
-</div>
-</div>
-</div>
-</div>
-</section>
-<section class="panel" id="tab-time" data-panel="time" role="tabpanel"><div class="wrap"><div class="block"><h2>Elapsed time</h2><p class="sub">UTC. Gray: before the clock started. The clock started after the model access check.</p><div class="stats"><div class="stat"><div class="n">1 h 50 m</div>
-<div class="k">continuous wall clock</div>
-</div>
-<div class="stat"><div class="n">19 m</div>
-<div class="k">to a working build</div>
-</div>
-<div class="stat"><div class="n">4 h</div>
-<div class="k">target · 5 h cap</div>
-</div>
-</div>
-<figure><svg viewBox="0 0 900 232" role="img" aria-label="Timeline in UTC: planning 13:42 to 13:54 before the clock, build 13:55 to 14:15, first review 14:16 to 14:43, agentic review 14:45 to 15:11, model evaluation 15:11 to 15:29, security 15:24 to 15:36, simplification and docs 15:37 to 15:45." font-family="'Zalando Sans', system-ui, sans-serif"><line x1="322.3" y1="24" x2="322.3" y2="232" stroke="rgba(13,16,24,0.14)"/><text x="322.3" y="18" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748B">13:45</text><line x1="389.2" y1="24" x2="389.2" y2="232" stroke="rgba(13,16,24,0.14)"/><text x="389.2" y="18" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748B">14:00</text><line x1="456.2" y1="24" x2="456.2" y2="232" stroke="rgba(13,16,24,0.14)"/><text x="456.2" y="18" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748B">14:15</text><line x1="523.1" y1="24" x2="523.1" y2="232" stroke="rgba(13,16,24,0.14)"/><text x="523.1" y="18" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748B">14:30</text><line x1="590.0" y1="24" x2="590.0" y2="232" stroke="rgba(13,16,24,0.14)"/><text x="590.0" y="18" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748B">14:45</text><line x1="656.9" y1="24" x2="656.9" y2="232" stroke="rgba(13,16,24,0.14)"/><text x="656.9" y="18" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748B">15:00</text><line x1="723.8" y1="24" x2="723.8" y2="232" stroke="rgba(13,16,24,0.14)"/><text x="723.8" y="18" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748B">15:15</text><line x1="790.8" y1="24" x2="790.8" y2="232" stroke="rgba(13,16,24,0.14)"/><text x="790.8" y="18" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748B">15:30</text><line x1="857.7" y1="24" x2="857.7" y2="232" stroke="rgba(13,16,24,0.14)"/><text x="857.7" y="18" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#64748B">15:45</text><g><title>Planning (before the clock): 13:42 to 13:54 UTC</title><text x="288" y="42" text-anchor="end" font-size="12.5" fill="#0D1018">Planning (before the clock)</text><rect x="308.9" y="30" width="53.5" height="16" rx="4" fill="#94A3B8"/></g><g><title>Build: 13:55 to 14:15 UTC</title><text x="288" y="70" text-anchor="end" font-size="12.5" fill="#0D1018">Build</text><rect x="366.9" y="58" width="89.2" height="16" rx="4" fill="#1F49DB"/></g><g><title>First review and fixes: 14:16 to 14:43 UTC</title><text x="288" y="98" text-anchor="end" font-size="12.5" fill="#0D1018">First review and fixes</text><rect x="460.6" y="86" width="120.5" height="16" rx="4" fill="#1F49DB"/></g><g><title>Agentic-engineering review: 14:45 to 15:11 UTC</title><text x="288" y="126" text-anchor="end" font-size="12.5" fill="#0D1018">Agentic-engineering review</text><rect x="590.0" y="114" width="116.0" height="16" rx="4" fill="#1F49DB"/></g><g><title>Model evaluation: 15:11 to 15:29 UTC</title><text x="288" y="154" text-anchor="end" font-size="12.5" fill="#0D1018">Model evaluation</text><rect x="706.0" y="142" width="80.3" height="16" rx="4" fill="#1F49DB"/></g><g><title>Security pass: 15:24 to 15:36 UTC</title><text x="288" y="182" text-anchor="end" font-size="12.5" fill="#0D1018">Security pass</text><rect x="764.0" y="170" width="53.5" height="16" rx="4" fill="#1F49DB"/></g><g><title>Simplification and docs: 15:37 to 15:45 UTC</title><text x="288" y="210" text-anchor="end" font-size="12.5" fill="#0D1018">Simplification and docs</text><rect x="822.0" y="198" width="35.7" height="16" rx="4" fill="#1F49DB"/></g></svg>
-</figure>
-</div>
-<div class="block"><h2>AI-use note</h2><div class="cards c3"><div class="card"><div class="ct">How AI was used</div>
-<div class="cd">Claude Code built it phase by phase from my brief. Two multi-agent reviews proposed changes; skeptic agents verified each; I checked every one against the assignment.</div>
-</div>
-<div class="card"><div class="ct">Suggestion accepted</div>
-<div class="cd">A hand-written loop on the Anthropic SDK instead of Pydantic AI, so the request is the capture. Verified by the captured request bodies.</div>
-</div>
-<div class="card"><div class="ct">Caught by verification</div>
-<div class="cd">A real run added a digit to a total while every scripted test passed. Fixed with pre-formatted money and the figure check; a regression test pins it.</div>
 </div>
 </div>
 </div>
