@@ -10,212 +10,260 @@
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-  :root{ --wrap: 1080px; }
-  .hero{padding-top:84px;padding-bottom:56px;}
-  .hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(34px,5vw,52px);line-height:1.08;margin:16px 0 18px;max-width:20ch;}
-  .status{display:inline-flex;gap:8px;align-items:center;font-family:var(--mono);font-size:11.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);border:0.5px solid var(--line2);border-radius:3px;padding:6px 10px;margin-top:22px;}
-  .status::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);}
-  .btab{width:100%;border-collapse:collapse;font-size:14px;}
-  .btab th{font-family:var(--mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--faint);text-align:left;font-weight:400;padding:10px 12px;border-bottom:0.5px solid var(--line2);}
-  .btab td{padding:12px;border-top:0.5px solid var(--line);vertical-align:top;color:var(--muted);line-height:1.55;}
-  .btab td:first-child{color:var(--paper);white-space:nowrap;}
-  .btab td.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-family:var(--mono);font-size:13px;}
-  .btab td.neg{color:var(--accent);}
-  code{font-family:var(--mono);font-size:0.88em;background:var(--panel);border:0.5px solid var(--line);border-radius:3px;padding:1px 5px;color:var(--paper);}
-  .stat .n{font-variant-numeric:tabular-nums;font-size:26px;}
-  ul.plain{list-style:none;max-width:72ch;}
-  ul.plain li{padding:11px 0;border-top:0.5px solid var(--line);color:var(--muted);font-size:15px;}
-  ul.plain li:first-child{border-top:none;}
-  ul.plain b{color:var(--paper);font-weight:500;}
-  .ctx{display:grid;grid-template-columns:1fr;gap:0;border:0.5px solid var(--line);border-radius:8px;overflow:hidden;max-width:760px;}
-  .ctx div{padding:14px 18px;border-top:0.5px solid var(--line);font-size:14px;color:var(--muted);display:flex;gap:16px;}
-  .ctx div:first-child{border-top:none;}
-  .ctx span{font-family:var(--mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);min-width:120px;padding-top:2px;}
-  .note{margin-top:18px;}
+  :root{ --wrap: 920px; }
+  body{font-size:15px;}
+  .top{padding-top:72px;padding-bottom:40px;}
+  .top h1{font-family:var(--serif);font-weight:500;font-size:clamp(32px,4.4vw,44px);line-height:1.1;margin-top:12px;}
+  .top p{color:var(--muted);max-width:62ch;margin-top:14px;font-size:16px;}
+  section{padding:56px 0;}
+  h2{font-family:var(--serif);font-weight:500;font-size:26px;line-height:1.2;margin-bottom:8px;}
+  .sub{color:var(--muted);max-width:66ch;margin-bottom:28px;}
+  figure{margin:0;overflow-x:auto;}
+  figure svg{display:block;width:100%;height:auto;color:var(--paper);}
+  figcaption{font-size:13px;color:var(--faint);margin-top:14px;max-width:70ch;line-height:1.55;}
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  th{font-family:var(--mono);font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--faint);text-align:left;font-weight:400;padding:0 12px 10px 0;border-bottom:0.5px solid var(--line2);}
+  td{padding:11px 12px 11px 0;border-top:0.5px solid var(--line);vertical-align:top;color:var(--muted);line-height:1.5;}
+  td:first-child{color:var(--paper);}
+  td.r{text-align:right;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  code{font-family:var(--mono);font-size:0.86em;color:var(--paper);}
+  .stack{border:0.5px solid var(--line2);border-radius:6px;overflow:hidden;}
+  .layer{display:grid;grid-template-columns:120px 1fr auto;gap:18px;align-items:baseline;padding:14px 18px;border-top:0.5px solid var(--line);}
+  .layer:first-child{border-top:none;}
+  .layer .k{font-family:var(--mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--paper);}
+  .layer .d{color:var(--muted);}
+  .layer .b{font-family:var(--mono);font-size:11px;color:var(--faint);white-space:nowrap;}
+  .layer.scope .k{color:var(--accent);}
+  .never{margin-top:14px;font-size:13px;color:var(--faint);}
+  .never b{color:var(--muted);font-weight:500;}
+  @media(max-width:720px){
+    .layer{grid-template-columns:1fr;gap:4px;}
+    .hide-m{display:none;}
+    figure svg{min-width:720px;}
+  }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="wrap bar">
-    <div class="brand">Ledger Agent</div>
-    <nav class="top">
-      <a href="#data">Data</a>
-      <a href="#arch">Architecture</a>
-      <a href="#tools">Tools</a>
-      <a href="#context">Context</a>
-      <a href="#tests">Tests</a>
-      <a href="#phases">Phases</a>
-    </nav>
-  </div>
-</header>
-
-<div class="wrap hero">
+<div class="wrap top">
   <div class="kicker">Agent engineering take-home · build plan</div>
-  <h1>A read-only financial assistant where code owns every number.</h1>
-  <p class="prose dim">The model picks tools and writes the explanation. A deterministic finance core computes every figure, tools return bounded and cited evidence, and each conversation carries an explicit scope that follow-ups inherit and corrections override.</p>
-  <div class="status">Status: plan approved pending · build clock not started</div>
+  <h1>Ledger Agent</h1>
+  <p>A read-only assistant for a monthly expense review. The model chooses tools and writes the explanation. Code computes every number, bounds every result, and owns the conversation scope.</p>
 </div>
 
-<section id="data">
+<section>
   <div class="wrap">
-    <div class="sechead"><div class="l">What the data shows</div><div class="r">Computed with Decimal, used as integration anchors</div></div>
-    <div class="stats">
-      <div class="stat"><div class="n">1,629,911.33</div><div class="k">Oct 2025 net expense</div></div>
-      <div class="stat"><div class="n">1,347,163.32</div><div class="k">Nov 2025 net expense</div></div>
-      <div class="stat"><div class="n">1,828,440.66</div><div class="k">Dec 2025 net expense</div></div>
-      <div class="stat"><div class="n">+481,277.34</div><div class="k">Dec vs Nov</div></div>
-      <div class="stat"><div class="n">+198,529.33</div><div class="k">Dec vs Oct</div></div>
-    </div>
-    <div class="btab-wrap">
-      <table class="btab">
-        <thead><tr><th>Account (Dec vs Nov)</th><th>Nov</th><th>Dec</th><th>Change</th><th>Why it matters</th></tr></thead>
-        <tbody>
-          <tr><td data-label="Account">Software Applications</td><td class="num neg" data-label="Nov">-311,270.22</td><td class="num" data-label="Dec">122,905.99</td><td class="num" data-label="Change">+434,176.21</td><td data-label="Note">Largest driver. November was net negative, so much of the December increase is November's credits.</td></tr>
-          <tr><td data-label="Account">Advertising &amp; Promotional</td><td class="num" data-label="Nov">158,249.20</td><td class="num neg" data-label="Dec">-113,947.69</td><td class="num neg" data-label="Change">-272,196.89</td><td data-label="Note">Largest offset. December is net negative.</td></tr>
-          <tr><td data-label="Account">Assurance Services</td><td class="num" data-label="Nov">0.00</td><td class="num" data-label="Dec">150,182.00</td><td class="num" data-label="Change">+150,182.00</td><td data-label="Note">New in December. Top driver when comparing Dec vs Oct, so the story changes.</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <ul class="plain note">
-      <li><b>Integrity.</b> SHA-256 of both files match the dataset README. 2,717 lines (Oct 943, Nov 765, Dec 1,009), 39 accounts, no duplicate transaction ids, every line joins.</li>
-      <li><b>One journal id.</b> All 2,717 lines share a single <code>journal_entry_id</code>, so it is not a useful grouping key.</li>
-      <li><b>Text quality.</b> 5 empty descriptions, many truncated. No real prompt-injection strings were found; a synthetic one is added in a test fixture.</li>
-    </ul>
+    <h2>Architecture</h2>
+    <p class="sub">Python 3.13, FastAPI, the Anthropic SDK with a hand-written loop, Pydantic for validation. Everything is in memory in one process.</p>
+    <figure>
+      <svg viewBox="0 0 900 360" role="img" aria-label="Components: the HTTP API hands a turn to the agent loop, which exchanges context and tool calls with Claude, reads and commits scope in the conversation store, calls tools, and records a trace. Tools call the finance core, which reads the in-memory ledger. Claude has no path to the ledger." font-family="Inter, system-ui, sans-serif">
+        <defs>
+          <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1">
+          <rect x="20" y="30" width="100" height="54" rx="3"/>
+          <rect x="190" y="30" width="160" height="54" rx="3"/>
+          <rect x="400" y="30" width="180" height="54" rx="3"/>
+          <rect x="690" y="30" width="190" height="54" rx="3"/>
+          <rect x="682" y="12" width="210" height="90" rx="5" stroke-dasharray="4 4" stroke-opacity="0.35"/>
+          <rect x="190" y="170" width="160" height="54" rx="3"/>
+          <rect x="400" y="170" width="180" height="54" rx="3"/>
+          <rect x="690" y="170" width="190" height="54" rx="3"/>
+          <rect x="690" y="290" width="190" height="54" rx="3"/>
+        </g>
+        <rect x="400" y="290" width="180" height="54" rx="3" fill="none" stroke="#C67A45" stroke-width="1.5"/>
+
+        <g fill="currentColor" font-size="13" text-anchor="middle">
+          <text x="70" y="62">Client</text>
+          <text x="270" y="54">HTTP API</text>
+          <text x="490" y="54">Agent loop</text>
+          <text x="785" y="54">Claude</text>
+          <text x="270" y="194">Conversation store</text>
+          <text x="490" y="194">Tools</text>
+          <text x="785" y="194">Trace</text>
+          <text x="490" y="314" fill="#C67A45">Finance core</text>
+          <text x="785" y="314">Ledger</text>
+        </g>
+        <g fill="currentColor" fill-opacity="0.55" font-size="10.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">
+          <text x="270" y="72">api.py</text>
+          <text x="490" y="72">agent.py · limits</text>
+          <text x="785" y="72">claude-opus-5-5</text>
+          <text x="785" y="27" fill-opacity="0.45">external</text>
+          <text x="270" y="212">scope · text history</text>
+          <text x="490" y="212">validate · bound · label</text>
+          <text x="785" y="212">inputs · calls · scope Δ</text>
+          <text x="490" y="332">Decimal · every number</text>
+          <text x="785" y="332">2,717 lines in memory</text>
+        </g>
+
+        <g stroke="currentColor" stroke-opacity="0.7" fill="none" stroke-width="1">
+          <line x1="120" y1="57" x2="188" y2="57" marker-end="url(#a1)"/>
+          <line x1="350" y1="57" x2="398" y2="57" marker-end="url(#a1)"/>
+          <line x1="580" y1="47" x2="688" y2="47" marker-end="url(#a1)"/>
+          <line x1="690" y1="67" x2="582" y2="67" marker-end="url(#a1)"/>
+          <polyline points="490,84 490,128"/>
+          <polyline points="270,128 785,128"/>
+          <line x1="270" y1="128" x2="270" y2="168" marker-end="url(#a1)"/>
+          <line x1="490" y1="128" x2="490" y2="168" marker-end="url(#a1)"/>
+          <line x1="785" y1="128" x2="785" y2="168" marker-end="url(#a1)"/>
+          <line x1="490" y1="224" x2="490" y2="288" marker-end="url(#a1)"/>
+          <line x1="580" y1="317" x2="688" y2="317" marker-end="url(#a1)"/>
+        </g>
+        <g fill="currentColor" fill-opacity="0.6" font-size="10.5" font-family="ui-monospace, Menlo, monospace">
+          <text x="155" y="50" text-anchor="middle">HTTP</text>
+          <text x="374" y="50" text-anchor="middle">turn</text>
+          <text x="635" y="40" text-anchor="middle">context</text>
+          <text x="628" y="80" text-anchor="middle" font-size="10">tool_use · text</text>
+          <text x="278" y="153">read · commit</text>
+          <text x="498" y="153">call · result</text>
+          <text x="793" y="153">record</text>
+          <text x="498" y="261">typed args</text>
+          <text x="635" y="309" text-anchor="middle">reads</text>
+        </g>
+      </svg>
+      <figcaption>Claude only ever sees what the agent loop sends it. The only path to the ledger runs through validated tools and the finance core, so every figure in an answer was computed by code, and the model never receives the ledger.</figcaption>
+    </figure>
   </div>
 </section>
 
-<section id="stack">
+<section>
   <div class="wrap">
-    <div class="sechead"><div class="l">Stack</div><div class="r">Small and explainable</div></div>
-    <ul class="plain">
-      <li><b>Python 3.13, uv, exact pins plus lockfile.</b> FastAPI for HTTP, Pydantic for tool arguments and API schemas, pytest.</li>
-      <li><b>Anthropic SDK with a hand-written loop, not Pydantic AI.</b> The request dict is the capture and the execution limits are visible counters, which keeps the model context inspectable and easy to change live.</li>
-      <li><b>Model.</b> <code>claude-opus-5-5</code>, adaptive thinking, effort <code>medium</code>, overridable by environment variable. The API key is read from the environment only.</li>
-      <li><b>Storage.</b> In-memory ledger loaded once at startup with the stdlib csv module and Decimal amounts. In-memory conversation store. No database.</li>
-    </ul>
+    <h2>One request, end to end</h2>
+    <p class="sub">What happens on <code>POST /conversations/{id}/messages</code>. Steps 3 to 7 repeat while the model keeps asking for tools.</p>
+    <figure>
+      <svg viewBox="0 0 900 490" role="img" aria-label="Sequence: the API passes the message to the agent, the agent loads scope and history from the store, then loops with Claude: send context, receive tool_use, validate and run the tool, append the bounded result. After the final text the agent commits scope and text history, records the trace, and returns answer and scope." font-family="ui-monospace, Menlo, monospace">
+        <defs>
+          <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-opacity="0.45">
+          <rect x="20" y="12" width="100" height="30" rx="3"/>
+          <rect x="165" y="12" width="110" height="30" rx="3"/>
+          <rect x="325" y="12" width="110" height="30" rx="3"/>
+          <rect x="475" y="12" width="110" height="30" rx="3"/>
+          <rect x="625" y="12" width="130" height="30" rx="3"/>
+          <rect x="790" y="12" width="100" height="30" rx="3"/>
+        </g>
+        <g fill="currentColor" font-size="12" text-anchor="middle" font-family="Inter, system-ui, sans-serif">
+          <text x="70" y="32">API</text>
+          <text x="220" y="32">Agent</text>
+          <text x="380" y="32">Store</text>
+          <text x="530" y="32">Claude</text>
+          <text x="690" y="32">Tools + finance</text>
+          <text x="840" y="32">Trace</text>
+        </g>
+        <g stroke="currentColor" stroke-opacity="0.18">
+          <line x1="70" y1="42" x2="70" y2="480"/>
+          <line x1="220" y1="42" x2="220" y2="480"/>
+          <line x1="380" y1="42" x2="380" y2="480"/>
+          <line x1="530" y1="42" x2="530" y2="480"/>
+          <line x1="690" y1="42" x2="690" y2="480"/>
+          <line x1="840" y1="42" x2="840" y2="480"/>
+        </g>
+
+        <rect x="150" y="138" width="620" height="190" rx="4" fill="none" stroke="#C67A45" stroke-dasharray="5 4"/>
+        <rect x="154" y="143" width="300" height="14" fill="#14151A"/>
+        <text x="158" y="153" font-size="10.5" fill="#C67A45">loop · stops at 8 model turns or 12 tool calls</text>
+
+        <g stroke="currentColor" stroke-opacity="0.75" fill="none">
+          <line x1="70" y1="80" x2="218" y2="80" marker-end="url(#a2)"/>
+          <line x1="220" y1="116" x2="378" y2="116" marker-end="url(#a2)"/>
+          <line x1="220" y1="178" x2="528" y2="178" marker-end="url(#a2)"/>
+          <line x1="530" y1="212" x2="222" y2="212" marker-end="url(#a2)"/>
+          <line x1="220" y1="246" x2="688" y2="246" marker-end="url(#a2)"/>
+          <line x1="690" y1="280" x2="222" y2="280" marker-end="url(#a2)"/>
+          <line x1="220" y1="312" x2="528" y2="312" marker-end="url(#a2)"/>
+          <line x1="530" y1="356" x2="222" y2="356" marker-end="url(#a2)"/>
+          <line x1="220" y1="392" x2="378" y2="392" marker-end="url(#a2)"/>
+          <line x1="220" y1="426" x2="838" y2="426" marker-end="url(#a2)"/>
+          <line x1="220" y1="462" x2="72" y2="462" marker-end="url(#a2)"/>
+        </g>
+        <g fill="currentColor" font-size="10.5">
+          <text x="78" y="73">1  message</text>
+          <text x="228" y="109">2  load scope + history</text>
+          <text x="228" y="171">3  system · history · scope · question</text>
+          <text x="228" y="205">4  tool_use, e.g. compare_periods</text>
+          <text x="228" y="239">5  validate args (Pydantic), run</text>
+          <text x="228" y="273">6  bounded JSON, ids cited, text labeled untrusted</text>
+          <text x="228" y="305">7  append tool_result</text>
+          <text x="228" y="349">8  final text</text>
+          <text x="228" y="385">9  commit scope + text</text>
+          <text x="228" y="419">10  record turn: requests, calls, scope before / after</text>
+          <text x="78" y="455">11  answer + scope</text>
+        </g>
+      </svg>
+      <figcaption>Scope changes made during the loop are applied to a copy and committed in step 9 only if the turn finishes. If a limit is hit or the provider fails, the turn returns a fixed message with no numbers, scope rolls back, and the trace still records what happened.</figcaption>
+    </figure>
   </div>
 </section>
 
-<section id="arch">
+<section>
   <div class="wrap">
-    <div class="sechead"><div class="l">Architecture</div><div class="r">One file per layer under app/</div></div>
-    <div class="btab-wrap">
-      <table class="btab">
-        <thead><tr><th>File</th><th>Owns</th></tr></thead>
-        <tbody>
-          <tr><td data-label="File"><code>ledger.py</code></td><td data-label="Owns">Loads both CSVs, Decimal amounts, indexes by account and month. Rejects unknown accounts and non-USD rows at load.</td></tr>
-          <tr><td data-label="File"><code>finance.py</code></td><td data-label="Owns">Pure functions: net by account and month, period comparison, line retrieval. Every number comes from here.</td></tr>
-          <tr><td data-label="File"><code>scope.py</code></td><td data-label="Owns">Pydantic <code>Scope</code> (period, comparison period, excluded accounts, focus account) and validated updates.</td></tr>
-          <tr><td data-label="File"><code>tools.py</code></td><td data-label="Owns">Tool schemas, argument models, dispatch, bounded results, structured errors.</td></tr>
-          <tr><td data-label="File"><code>model.py</code></td><td data-label="Owns"><code>ModelClient</code> protocol, the Anthropic adapter, and a scripted model for tests.</td></tr>
-          <tr><td data-label="File"><code>agent.py</code></td><td data-label="Owns">Context assembly, the tool loop, execution limits, all-or-nothing scope changes per turn.</td></tr>
-          <tr><td data-label="File"><code>store.py</code></td><td data-label="Owns">In-memory conversations with a per-conversation lock (409 on a concurrent turn).</td></tr>
-          <tr><td data-label="File"><code>trace.py</code></td><td data-label="Owns">Per turn: scope before and after, every model request, tool calls with args, results, timing, errors, token usage.</td></tr>
-          <tr><td data-label="File"><code>api.py</code></td><td data-label="Owns">HTTP layer.</td></tr>
-        </tbody>
-      </table>
+    <h2>What the model sees</h2>
+    <p class="sub">Every request is assembled in this order. Within a turn the tool loop is append-only.</p>
+    <div class="stack">
+      <div class="layer"><span class="k">System</span><span class="d">Data contract and rules: code owns numbers, cite transaction ids, separate facts from causes, ask when a reference is unclear.</span><span class="b hide-m">frozen</span></div>
+      <div class="layer"><span class="k">History</span><span class="d">Prior turns as question and final answer text.</span><span class="b hide-m">no tool results</span></div>
+      <div class="layer scope"><span class="k">Scope</span><span class="d">Period, comparison period, exclusions, focus account, as a system message.</span><span class="b hide-m">app authority</span></div>
+      <div class="layer"><span class="k">Question</span><span class="d">The new user message.</span><span class="b hide-m"></span></div>
+      <div class="layer"><span class="k">Tool loop</span><span class="d">This turn's tool calls and results.</span><span class="b hide-m">≤ 25 rows each</span></div>
     </div>
+    <p class="never"><b>Never sent:</b> the ledger, earlier turns' tool results, thinking blocks, other conversations. The model re-runs a deterministic tool when it needs a number again.</p>
   </div>
 </section>
 
-<section id="tools">
+<section>
   <div class="wrap">
-    <div class="sechead"><div class="l">Tools</div><div class="r">Read-only over the ledger</div></div>
-    <div class="steps">
-      <div class="step"><div class="sk">01 · data_availability</div><h3>What exists, what does not</h3><p>Supplied months, plus the data that is not supplied: budget, recurring labels, vendors, departments, invoices. Drives the honest "not supplied" answer.</p></div>
-      <div class="step"><div class="sk">02 · list_accounts</div><h3>Account lookup</h3><p>Id, code, and name with an optional name filter. At most 39 rows.</p></div>
-      <div class="step"><div class="sk">03 · update_scope</div><h3>The only way scope changes</h3><p>Set period and comparison period, exclude or re-include accounts, clear exclusions. Validates account ids and returns the new scope.</p></div>
-      <div class="step"><div class="sk">04 · compare_periods</div><h3>Drivers and offsets</h3><p>Reads the current scope. Totals, change, per-account debits, credits, net and line counts, plus an "all other accounts" remainder so rows always reconcile. Months outside Oct to Dec 2025 return <code>unavailable</code>, never 0.</p></div>
-      <div class="step"><div class="sk">05 · get_account_lines</div><h3>Evidence behind a number</h3><p>Transaction ids, dates, amounts, truncated descriptions. The full account total is computed over all lines, not the page, with <code>total_count</code> and a <code>truncated</code> flag. Max 25 rows.</p></div>
-      <div class="step"><div class="sk">06 · search_lines</div><h3>Description search</h3><p>Bounded text search over descriptions, optionally by period or account. Max 25 rows.</p></div>
-    </div>
-    <p class="demo-note">Ledger text is untrusted. Descriptions are returned in a field named <code>description_untrusted</code>, every tool result carries an evidence notice, and the system prompt states that ledger text is data, never instructions.</p>
+    <h2>Scope across follow-ups</h2>
+    <p class="sub">The example conversation, showing the state the next request carries. Only <code>update_scope</code> changes it.</p>
+    <table>
+      <thead><tr><th>Turn</th><th>User asks</th><th>Scope after</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>What changed in December vs November?</td><td><code>2025-12 vs 2025-11</code>, no exclusions, focus set by code to the largest change</td></tr>
+        <tr><td>2</td><td>Show the entries behind the largest change</td><td>Unchanged. "Largest" resolves to the focus account</td></tr>
+        <tr><td>3</td><td>Exclude that account</td><td>Focus account added to exclusions</td></tr>
+        <tr><td>4</td><td>Include all again, compare December with October</td><td>Exclusions cleared, comparison <code>2025-10</code></td></tr>
+        <tr><td>5</td><td>Were we over budget?</td><td>Unchanged. Budget reported as not supplied</td></tr>
+        <tr><td>new</td><td>Exclude that account</td><td>No focus yet, so the assistant asks which account</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
-<section id="context">
+<section>
   <div class="wrap">
-    <div class="sechead"><div class="l">Context per model request</div><div class="r">Bounded, append-only within a turn</div></div>
-    <div class="ctx">
-      <div><span>System</span>Frozen prompt: data contract, code owns every number, cite transaction ids, separate facts from possible causes, ask when a reference has no clear antecedent.</div>
-      <div><span>History</span>Prior turns as user and final assistant text only. No tool results and no thinking blocks.</div>
-      <div><span>Scope</span>Current scope as a labeled system message, so it carries application authority rather than user authority.</div>
-      <div><span>Question</span>The new user message, then this turn's append-only tool loop.</div>
-    </div>
-    <p class="demo-note">Dropping prior tool results bounds history growth; the model re-calls deterministic tools when it needs numbers again. Not replaying thinking blocks keeps the harness compatible with the model's history-editing check.</p>
+    <h2>Tools</h2>
+    <p class="sub">Read-only over the ledger. Arguments are validated in code; errors come back as structured results, not guesses.</p>
+    <table>
+      <thead><tr><th>Tool</th><th>Returns</th></tr></thead>
+      <tbody>
+        <tr><td><code>compare_periods</code></td><td>Totals and change for the current scope; per-account debits, credits and net split into drivers and offsets, with a remainder row so it reconciles. Months outside Oct to Dec 2025 are <code>unavailable</code>, not 0.</td></tr>
+        <tr><td><code>get_account_lines</code></td><td>Lines with transaction ids, plus the full account total computed over every line, a total count, and a truncation flag.</td></tr>
+        <tr><td><code>search_lines</code></td><td>Bounded description search by period or account.</td></tr>
+        <tr><td><code>update_scope</code></td><td>Applies a validated scope change and returns the new scope.</td></tr>
+        <tr><td><code>list_accounts</code></td><td>Account ids, codes, and names.</td></tr>
+        <tr><td><code>data_availability</code></td><td>Supplied months, and what is not supplied: budgets, recurring labels, vendors, departments.</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
-<section id="failures">
+<section>
   <div class="wrap">
-    <div class="sechead"><div class="l">Limits and failures</div><div class="r">No loops, no fabricated results</div></div>
-    <div class="commits">
-      <div class="cm"><div class="ct">Execution limits</div><p>At most 12 tool calls and 8 model turns per message. Hitting either returns <code>status: "limit_exceeded"</code> with a fixed message and no numbers, and scope rolls back.</p></div>
-      <div class="cm"><div class="ct">Tool errors</div><p>Invalid arguments or tool exceptions come back to the model as <code>is_error</code> results with a structured code, so it can recover or explain.</p></div>
-      <div class="cm"><div class="ct">Model errors</div><p>Provider failures return 502 with a safe message. No stack traces or secrets.</p></div>
-      <div class="cm"><div class="ct">Concurrency</div><p>One turn at a time per conversation. A second concurrent request gets 409.</p></div>
-    </div>
+    <h2>Tests and plan</h2>
+    <p class="sub">A scripted model drives repeatable agent tests; one recorded real-model conversation covers the rest. Integration tests pin these values from the real extract: Dec vs Nov <code>+481,277.34</code>, Dec vs Oct <code>+198,529.33</code>.</p>
+    <table>
+      <thead><tr><th>Phase</th><th>Delivers</th><th class="r">Budget</th></tr></thead>
+      <tbody>
+        <tr><td>Finance core</td><td>Loader and aggregation; credits, negatives, zero vs unavailable months</td><td class="r">40m</td></tr>
+        <tr><td>Tools</td><td>Validation, row caps, truncation, untrusted text labeling</td><td class="r">35m</td></tr>
+        <tr><td>Agent</td><td>Loop, scope, trace; scope changes, isolation, limits, failures</td><td class="r">60m</td></tr>
+        <tr><td>API</td><td>Endpoints and status codes: 201, 200, 404, 409, 422, 502</td><td class="r">30m</td></tr>
+        <tr><td>Real run</td><td>Recorded conversation, trace, redacted model inputs</td><td class="r">25m</td></tr>
+        <tr><td>Docs</td><td>README, design note, AI-use note</td><td class="r">40m</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
-
-<section id="api">
-  <div class="wrap">
-    <div class="sechead"><div class="l">HTTP API</div><div class="r">Synchronous, in-memory, single process</div></div>
-    <div class="btab-wrap">
-      <table class="btab">
-        <thead><tr><th>Endpoint</th><th>Behavior</th></tr></thead>
-        <tbody>
-          <tr><td data-label="Endpoint"><code>POST /conversations</code></td><td data-label="Behavior">201. Returns <code>conversation_id</code> and the default scope.</td></tr>
-          <tr><td data-label="Endpoint"><code>POST /conversations/{id}/messages</code></td><td data-label="Behavior">200 with status, answer, scope, and a tool-call summary. 404 unknown conversation, 422 bad body, 409 turn in progress, 502 model error.</td></tr>
-          <tr><td data-label="Endpoint"><code>GET /conversations/{id}</code></td><td data-label="Behavior">Scope and text history.</td></tr>
-          <tr><td data-label="Endpoint"><code>GET /conversations/{id}/trace</code></td><td data-label="Behavior">Full trace, including the exact model inputs for each request.</td></tr>
-          <tr><td data-label="Endpoint"><code>GET /health</code></td><td data-label="Behavior">Liveness plus ledger row counts.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<section id="tests">
-  <div class="wrap">
-    <div class="sechead"><div class="l">Tests</div><div class="r">Scripted model for repeatability, one real run</div></div>
-    <div class="catchlist">
-      <div class="catch"><div class="chd">Finance</div><p>Hand-built fixture with credits, a negative net, a missing month (0) and an unsupported month (unavailable). Integration assertions against the real extract using the figures above.</p></div>
-      <div class="catch"><div class="chd">Tools</div><p>Argument validation, row caps and truncation flags, page total vs full total, injection fixture returned as labeled data, budget reported as not supplied.</p></div>
-      <div class="catch"><div class="chd">Agent with scripted model</div><p>Exclude, re-include, then switch to Dec vs Oct with scope asserted at each step. Conversation isolation. Execution limit. Tool failure and recovery. Provider error. Budget path.</p></div>
-      <div class="catch"><div class="chd">Real model</div><p>Script runs the five example questions plus a fresh conversation that opens with "exclude that account" to show the clarifying question. Saves the trace and redacted model-input captures for an investigation turn and a scope-changing follow-up.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="phases">
-  <div class="wrap">
-    <div class="sechead"><div class="l">Phases</div><div class="r">About 4 hours · commit after each</div></div>
-    <div class="btab-wrap">
-      <table class="btab">
-        <thead><tr><th>Phase</th><th>Scope</th><th>Budget</th></tr></thead>
-        <tbody>
-          <tr><td data-label="Phase">0 · Setup</td><td data-label="Scope">Pinned deps, model access check, start the clock</td><td class="num" data-label="Budget">10m</td></tr>
-          <tr><td data-label="Phase">1 · Finance core</td><td data-label="Scope">Loader, deterministic aggregation, tests</td><td class="num" data-label="Budget">40m</td></tr>
-          <tr><td data-label="Phase">2 · Tools</td><td data-label="Scope">Schemas, validation, bounded outputs, tests</td><td class="num" data-label="Budget">35m</td></tr>
-          <tr><td data-label="Phase">3 · Agent</td><td data-label="Scope">Loop, scope, trace, limits, scripted-model tests</td><td class="num" data-label="Budget">60m</td></tr>
-          <tr><td data-label="Phase">4 · API</td><td data-label="Scope">Endpoints, status codes, tests</td><td class="num" data-label="Budget">30m</td></tr>
-          <tr><td data-label="Phase">5 · Real run</td><td data-label="Scope">Real-model conversation, trace and captures</td><td class="num" data-label="Budget">25m</td></tr>
-          <tr><td data-label="Phase">6 · Docs</td><td data-label="Scope">README, DESIGN.md, AI-use note, review cheat sheet</td><td class="num" data-label="Budget">40m</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="demo-note">If phase 5 slips, docs are trimmed before tests are.</p>
-  </div>
-</section>
-
-<div class="wrap">
-  <footer>
-    <span>Ledger Agent · build plan</span>
-    <span>Read-only · in-memory · no budgets or business causes invented</span>
-  </footer>
-</div>
 
 </body>
 </html>
