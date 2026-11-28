@@ -202,7 +202,7 @@
     <p class="sub">Every request is assembled in this order. Within a turn the tool loop is append-only.</p>
     <div class="stack">
       <div class="layer"><span class="k">System</span><span class="d">Data contract and rules: code owns numbers, cite transaction ids, separate facts from causes, ask when a reference is unclear.</span><span class="b hide-m">frozen</span></div>
-      <div class="layer"><span class="k">History</span><span class="d">Prior turns as question and final answer text.</span><span class="b hide-m">no tool results</span></div>
+      <div class="layer"><span class="k">History</span><span class="d">Earlier answered turns as question and final answer text. Failed turns are not replayed.</span><span class="b hide-m">no tool results</span></div>
       <div class="layer scope"><span class="k">Scope</span><span class="d">Period, comparison period, exclusions, focus account, as a system message.</span><span class="b hide-m">app authority</span></div>
       <div class="layer"><span class="k">Question</span><span class="d">The new user message.</span><span class="b hide-m"></span></div>
       <div class="layer"><span class="k">Tool loop</span><span class="d">This turn's tool calls and results.</span><span class="b hide-m">≤ 25 rows each</span></div>
@@ -236,9 +236,9 @@
     <table>
       <thead><tr><th>Tool</th><th>Returns</th></tr></thead>
       <tbody>
-        <tr><td><code>compare_periods</code></td><td>Totals and change for the current scope; per-account debits, credits and net split into drivers and offsets, with a remainder row so it reconciles. Months outside Oct to Dec 2025 are <code>unavailable</code>, not 0.</td></tr>
+        <tr><td><code>compare_periods</code></td><td>Totals, change, and percent change for the current scope; per-account debits, credits and net split into drivers and offsets, with a remainder so it reconciles. Percent change is computed in code and null on a zero or negative base. Months outside Oct to Dec 2025 are <code>unavailable</code>, not 0.</td></tr>
         <tr><td><code>get_account_lines</code></td><td>Lines with transaction ids, plus the full account total computed over every line, a total count, and a truncation flag.</td></tr>
-        <tr><td><code>search_lines</code></td><td>Bounded description search by period or account.</td></tr>
+        <tr><td><code>search_lines</code></td><td>Bounded description search by period or account. The net of matching lines is labeled as not a vendor total.</td></tr>
         <tr><td><code>update_scope</code></td><td>Applies a validated scope change and returns the new scope.</td></tr>
         <tr><td><code>list_accounts</code></td><td>Account ids, codes, and names.</td></tr>
         <tr><td><code>data_availability</code></td><td>Supplied months, and what is not supplied: budgets, recurring labels, vendors, departments.</td></tr>
@@ -249,17 +249,17 @@
 
 <section>
   <div class="wrap">
-    <h2>Tests and plan</h2>
-    <p class="sub">A scripted model drives repeatable agent tests; one recorded real-model conversation covers the rest. Integration tests pin these values from the real extract: Dec vs Nov <code>+481,277.34</code>, Dec vs Oct <code>+198,529.33</code>.</p>
+    <h2>Tests</h2>
+    <p class="sub">A scripted model drives repeatable agent tests; one recorded conversation uses the real model.</p>
     <table>
-      <thead><tr><th>Phase</th><th>Delivers</th><th class="r">Budget</th></tr></thead>
+      <thead><tr><th>Area</th><th>What is checked</th></tr></thead>
       <tbody>
-        <tr><td>Finance core</td><td>Loader and aggregation; credits, negatives, zero vs unavailable months</td><td class="r">40m</td></tr>
-        <tr><td>Tools</td><td>Validation, row caps, truncation, untrusted text labeling</td><td class="r">35m</td></tr>
-        <tr><td>Agent</td><td>Loop, scope, trace; scope changes, isolation, limits, failures</td><td class="r">60m</td></tr>
-        <tr><td>API</td><td>Endpoints and status codes: 201, 200, 404, 409, 422, 502</td><td class="r">30m</td></tr>
-        <tr><td>Real run</td><td>Recorded conversation, trace, redacted model inputs</td><td class="r">25m</td></tr>
-        <tr><td>Docs</td><td>README, design note, AI-use note</td><td class="r">40m</td></tr>
+        <tr><td>Finance</td><td>Credits, negatives, no dedupe, zero vs unavailable months, and every account-month recomputed independently from the raw CSV</td></tr>
+        <tr><td>Tools</td><td>Validation, row caps, truncation, reconciliation, percent rules, untrusted text labeling</td></tr>
+        <tr><td>Agent</td><td>Scope changes and rollback on every failure exit, isolation, limits, parallel tool calls, history bounds</td></tr>
+        <tr><td>Figures</td><td>Garbled, invented, rounded, and abbreviated figures; repair round and replacement</td></tr>
+        <tr><td>API</td><td>Status codes, one error shape, no input echo, traced internal errors</td></tr>
+        <tr><td>Mutation check</td><td>12 deliberate breakages of the code; each one fails the suite</td></tr>
       </tbody>
     </table>
   </div>
